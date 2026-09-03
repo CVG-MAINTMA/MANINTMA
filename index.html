@@ -14,6 +14,9 @@
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
     <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
 
+    <!-- SheetJS for Export to Excel -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
     <style>
         :root {
             --bg-body: #f8fafc;
@@ -157,7 +160,7 @@
             color: #ffffff;
         }
 
-        /* MAIN CONTAINER (LARGE SCREEN FOR 5 COLUMNS) */
+        /* MAIN CONTAINER */
         .container {
             max-width: 1100px;
             margin: 32px auto;
@@ -181,7 +184,7 @@
             margin-bottom: 32px;
         }
 
-        /* HEADER GRID: EXACTLY 5 EQUAL COLUMNS IN ONE ROW */
+        /* HEADER GRID: 5 COLUMNS */
         .form-grid-header {
             display: grid;
             grid-template-columns: repeat(5, 1fr);
@@ -263,6 +266,42 @@
             background: var(--accent-hover);
         }
 
+        .btn-excel {
+            background: #10b981;
+            color: #ffffff;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: background 0.2s;
+        }
+
+        .btn-excel:hover {
+            background: #059669;
+        }
+
+        .btn-clear {
+            background: var(--surface-subtle);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-clear:hover {
+            background: var(--border-light);
+            color: var(--primary);
+        }
+
         .logs-title {
             font-size: 18px;
             font-weight: 700;
@@ -276,8 +315,9 @@
 
         .filter-group {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             align-items: center;
+            flex-wrap: wrap;
         }
 
         .log-item {
@@ -483,12 +523,22 @@
                 <div class="logs-title">
                     <span>📜 Historique des Passations (<span id="historiqueDeptLabel" style="color:var(--accent);">...</span>)</span>
                     <div class="filter-group">
+                        <!-- FILTRE DATE -->
+                        <input type="date" id="filterDate" class="form-control" style="width:auto; font-size:13px; font-weight:600;">
+                        
+                        <!-- FILTRE SHIFT -->
                         <select id="filterShift" class="form-control" style="width:auto; font-size:13px; font-weight:600;">
                             <option value="ALL">Tous Shifts</option>
                             <option value="Matin">Matin</option>
                             <option value="Soir">Soir</option>
                             <option value="Nuit">Nuit</option>
                         </select>
+
+                        <!-- BTN CLEAR FILTERS -->
+                        <button id="btnClearFilters" class="btn-clear" title="Réinitialiser les filtres">❌ Clear</button>
+
+                        <!-- EXPORT EXCEL -->
+                        <button id="btnExportExcel" class="btn-excel">📊 Exporter Excel</button>
                     </div>
                 </div>
 
@@ -497,7 +547,7 @@
         </main>
     </div>
 
-    <!-- JS FIREBASE SCRIPT -->
+    <!-- JS FIREBASE & LOGIC SCRIPT -->
     <script>
         const firebaseConfig = {
             databaseURL: "https://passation-app-default-rtdb.firebaseio.com"
@@ -525,9 +575,15 @@
         const btnLogout = document.getElementById('btnLogout');
         const form = document.getElementById('registreForm');
         const logsContainer = document.getElementById('logsContainer');
+        
+        // FILTRES
         const filterShift = document.getElementById('filterShift');
+        const filterDate = document.getElementById('filterDate');
+        const btnClearFilters = document.getElementById('btnClearFilters');
+        const btnExportExcel = document.getElementById('btnExportExcel');
 
         let allLogs = [];
+        let filteredLogsCurrent = [];
         let activeUser = JSON.parse(localStorage.getItem('activeTechUser')) || null;
 
         document.getElementById('dateShift').value = new Date().toISOString().split('T')[0];
@@ -669,7 +725,7 @@
             }
         });
 
-        // REALTIME DATA & STRICT DEPT FILTERING
+        // REALTIME DATA & ARCHIVE LOGIC
         function listenToLogs() {
             db.ref('registre_shifts').on('value', (snapshot) => {
                 const data = snapshot.val();
@@ -684,71 +740,188 @@
             });
         }
 
+        // LISTEN TO FILTER CHANGES
         filterShift.addEventListener('change', applyFilters);
+        filterDate.addEventListener('change', applyFilters);
+
+        btnClearFilters.addEventListener('click', () => {
+            filterShift.value = 'ALL';
+            filterDate.value = '';
+            applyFilters();
+        });
 
         function applyFilters() {
             const userDept = activeUser.department || 'Testing';
 
+            // Filter par Département
             let filtered = allLogs.filter(log => (log.department || 'Testing') === userDept);
 
+            // Filter par Shift
             const shiftVal = filterShift.value;
             if (shiftVal !== 'ALL') {
                 filtered = filtered.filter(log => log.shift === shiftVal);
             }
 
+            // Filter par Date
+            const dateVal = filterDate.value;
+            if (dateVal) {
+                filtered = filtered.filter(log => log.date === dateVal);
+            }
+
+            filteredLogsCurrent = filtered;
             renderLogs(filtered);
         }
 
         function renderLogs(logs) {
             logsContainer.innerHTML = '';
             if (logs.length === 0) {
-                logsContainer.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); background:#fff; border-radius:8px; border:1px solid var(--border-light);">Aucun registre disponible pour votre département (${activeUser.department || 'Testing'}).</div>`;
+                logsContainer.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); background:#fff; border-radius:8px; border:1px solid var(--border-light);">Aucun registre disponible pour cette recherche.</div>`;
                 return;
             }
 
-            logs.forEach(log => {
-                const item = document.createElement('div');
-                item.className = 'log-item';
+            // 1. AFFICHER LA DERNIÈRE PASSATION (L-AKHIRA)
+            const latestLog = logs[0];
+            const latestCard = createLogHTML(latestLog, "📌 DERNIÈRE PASSATION");
+            logsContainer.appendChild(latestCard);
 
-                const deptName = log.department || 'Testing';
+            // 2. ARCHIVES FOR THE REST (LES ANCIENNES)
+            if (logs.length > 1) {
+                const archiveLogs = logs.slice(1);
 
-                item.innerHTML = `
-                    <div class="log-header">
-                        <div>
-                            <span class="dept-badge" style="margin-right:6px;">${deptName}</span>
-                            <span class="badge-shift">${log.shift}</span>
-                            <strong style="margin-left:8px;">📅 ${log.date}</strong>
-                        </div>
-                        <div style="color:var(--text-muted);">
-                            De : <strong>${escapeHtml(log.de)}</strong> ➔ Pour : <strong>${escapeHtml(log.pour)}</strong>
-                        </div>
-                    </div>
+                const archiveWrapper = document.createElement('div');
+                archiveWrapper.style.marginTop = '20px';
 
-                    <div class="log-body">
-                        <div class="log-box full-width">
-                            <div class="log-box-title">⚠️ Description des Problèmes</div>
-                            <div>${escapeHtml(log.descriptionProblemes)}</div>
-                        </div>
-
-                        <div class="log-box">
-                            <div class="log-box-title">📋 Tâches à compléter</div>
-                            <div>${escapeHtml(log.tachesCompleter)}</div>
-                        </div>
-
-                        <div class="log-box">
-                            <div class="log-box-title">⚙️ Consommation & Préventive</div>
-                            <div><strong>Consommation:</strong> ${escapeHtml(log.consommation)}</div>
-                            <div style="margin-top:2px;"><strong>Préventive:</strong> ${escapeHtml(log.preventiveEffectuer)}</div>
-                        </div>
-
-                        <div class="log-box full-width" style="display:flex; justify-content:space-between; align-items:center; background:#fef2f2; border:1px solid #fecaca;">
-                            <span style="font-weight:700; color:#991b1b; font-size:12.5px;">⏱️ Total Arrêts : ${escapeHtml(log.totaleArrets)}</span>
-                            <span style="font-size:11px; color:#991b1b; opacity:0.8;">F2-02-54.1M</span>
-                        </div>
-                    </div>
+                archiveWrapper.innerHTML = `
+                    <button id="btnToggleArchive" style="
+                        width: 100%;
+                        background: var(--surface-subtle);
+                        border: 1px solid var(--border);
+                        color: var(--primary);
+                        padding: 12px;
+                        border-radius: 8px;
+                        font-weight: 700;
+                        font-size: 14px;
+                        cursor: pointer;
+                        display: flex;
+                        justify-content: space-between;
+                        align-items: center;
+                        margin-bottom: 12px;
+                    ">
+                        <span>📁 Archives des anciennes passations (${archiveLogs.length})</span>
+                        <span id="archiveIcon">▼</span>
+                    </button>
+                    <div id="archiveContent" class="hidden"></div>
                 `;
-                logsContainer.appendChild(item);
-            });
+
+                logsContainer.appendChild(archiveWrapper);
+
+                const archiveContent = archiveWrapper.querySelector('#archiveContent');
+                archiveLogs.forEach(log => {
+                    archiveContent.appendChild(createLogHTML(log));
+                });
+
+                // Toggle logic
+                const btnToggle = archiveWrapper.querySelector('#btnToggleArchive');
+                const archiveIcon = archiveWrapper.querySelector('#archiveIcon');
+                
+                btnToggle.addEventListener('click', () => {
+                    archiveContent.classList.toggle('hidden');
+                    archiveIcon.textContent = archiveContent.classList.contains('hidden') ? '▼' : '▲';
+                });
+            }
+        }
+
+        // EXPORT TO EXCEL
+        btnExportExcel.addEventListener('click', () => {
+            if (!filteredLogsCurrent || filteredLogsCurrent.length === 0) {
+                alert("Aucune donnée disponible à exporter !");
+                return;
+            }
+
+            const excelData = filteredLogsCurrent.map((log, index) => ({
+                "N°": index + 1,
+                "Date": log.date,
+                "Shift": log.shift,
+                "Département": log.department || 'Testing',
+                "Émetteur (De)": log.de,
+                "Récepteur (Pour)": log.pour,
+                "Description des Problèmes": log.descriptionProblemes,
+                "Tâches à Compléter": log.tachesCompleter,
+                "Consommation PDR": log.consommation,
+                "Préventive Effectuée": log.preventiveEffectuer,
+                "Total Arrêts": log.totaleArrets
+            }));
+
+            const worksheet = XLSX.utils.json_to_sheet(excelData);
+            
+            // Set column widths
+            worksheet['!cols'] = [
+                { wch: 5 },  // N°
+                { wch: 12 }, // Date
+                { wch: 10 }, // Shift
+                { wch: 15 }, // Département
+                { wch: 15 }, // Émetteur
+                { wch: 15 }, // Récepteur
+                { wch: 35 }, // Description
+                { wch: 35 }, // Tâches
+                { wch: 20 }, // Consommation
+                { wch: 20 }, // Préventive
+                { wch: 15 }  // Total Arrêts
+            ];
+
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, "Passations");
+
+            const userDept = activeUser.department || 'Testing';
+            const fileName = `Passations_Shift_${userDept}_${new Date().toISOString().split('T')[0]}.xlsx`;
+
+            XLSX.writeFile(workbook, fileName);
+        });
+
+        // Helper function to build log HTML
+        function createLogHTML(log, badgeText = null) {
+            const item = document.createElement('div');
+            item.className = 'log-item';
+
+            const deptName = log.department || 'Testing';
+
+            item.innerHTML = `
+                <div class="log-header">
+                    <div>
+                        ${badgeText ? `<span style="background:#0284c7; color:#fff; padding:3px 8px; border-radius:6px; font-weight:800; font-size:11px; margin-right:6px;">${badgeText}</span>` : ''}
+                        <span class="dept-badge" style="margin-right:6px;">${deptName}</span>
+                        <span class="badge-shift">${log.shift}</span>
+                        <strong style="margin-left:8px;">📅 ${log.date}</strong>
+                    </div>
+                    <div style="color:var(--text-muted);">
+                        De : <strong>${escapeHtml(log.de)}</strong> ➔ Pour : <strong>${escapeHtml(log.pour)}</strong>
+                    </div>
+                </div>
+
+                <div class="log-body">
+                    <div class="log-box full-width">
+                        <div class="log-box-title">⚠️ Description des Problèmes</div>
+                        <div>${escapeHtml(log.descriptionProblemes)}</div>
+                    </div>
+
+                    <div class="log-box">
+                        <div class="log-box-title">📋 Tâches à compléter</div>
+                        <div>${escapeHtml(log.tachesCompleter)}</div>
+                    </div>
+
+                    <div class="log-box">
+                        <div class="log-box-title">⚙️ Consommation & Préventive</div>
+                        <div><strong>Consommation:</strong> ${escapeHtml(log.consommation)}</div>
+                        <div style="margin-top:2px;"><strong>Préventive:</strong> ${escapeHtml(log.preventiveEffectuer)}</div>
+                    </div>
+
+                    <div class="log-box full-width" style="display:flex; justify-content:space-between; align-items:center; background:#fef2f2; border:1px solid #fecaca;">
+                        <span style="font-weight:700; color:#991b1b; font-size:12.5px;">⏱️ Total Arrêts : ${escapeHtml(log.totaleArrets)}</span>
+                        <span style="font-size:11px; color:#991b1b; opacity:0.8;">F2-02-54.1M</span>
+                    </div>
+                </div>
+            `;
+            return item;
         }
 
         function escapeHtml(text) {
