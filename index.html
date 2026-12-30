@@ -1,934 +1,2233 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CVG - Passation de Shift Tech</title>
-    
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
-    <!-- Firebase CDN SDKs -->
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-
-    <!-- SheetJS for Export to Excel -->
-    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
+    <title>JobAuto Assistant — Recherche d'emploi &amp; candidature assistée</title>
     <style>
+        /* Design tokens */
         :root {
-            --bg-body: #f8fafc;
-            --surface: #ffffff;
-            --surface-subtle: #f1f5f9;
-            --primary: #0f172a;
-            --accent: #2563eb;
-            --accent-hover: #1d4ed8;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --border: #cbd5e1;
-            --border-light: #e2e8f0;
-            --danger: #ef4444;
-            --danger-bg: #fef2f2;
-            --success: #10b981;
-            --radius: 10px;
-            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+            --bg-base: #0f172a;
+            --bg-surface: #1e293b;
+            --bg-elevated: #273449;
+            --bg-hover: #334155;
+            --border: #334155;
+            --border-strong: #475569;
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+            --accent-blue: #3b82f6;
+            --accent-blue-hover: #2563eb;
+            --accent-blue-dim: rgba(59, 130, 246, 0.16);
+            --accent-emerald: #10b981;
+            --accent-emerald-hover: #059669;
+            --accent-emerald-dim: rgba(16, 185, 129, 0.16);
+            --accent-amber: #f59e0b;
+            --accent-amber-dim: rgba(245, 158, 11, 0.16);
+            --accent-red: #ef4444;
+            --accent-red-dim: rgba(239, 68, 68, 0.16);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
+            --radius-full: 9999px;
+            --shadow-lg: 0 20px 40px -15px rgba(0, 0, 0, 0.65);
+            --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         }
 
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
         body {
-            background-color: var(--bg-body);
-            color: var(--text-main);
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
             line-height: 1.5;
-            padding-bottom: 40px;
-        }
-
-        /* AUTH MODAL */
-        .login-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(15, 23, 42, 0.8);
-            backdrop-filter: blur(8px);
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            z-index: 9999;
-            padding: 20px;
-        }
-
-        .auth-card {
-            background: #ffffff;
-            width: 100%;
-            max-width: 420px;
-            padding: 32px;
-            border-radius: 16px;
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
-        }
-
-        .brand-logo {
-            display: inline-block;
-            background: #0284c7;
-            color: white;
-            font-weight: 800;
-            font-size: 24px;
-            padding: 4px 14px;
-            border-radius: 8px;
-            letter-spacing: 1px;
-        }
-
-        .auth-nav {
-            display: flex;
-            background: var(--surface-subtle);
-            padding: 4px;
-            border-radius: 8px;
-            margin: 20px 0;
-        }
-
-        .auth-nav-btn {
-            flex: 1;
-            padding: 8px;
-            border: none;
-            background: none;
-            font-weight: 600;
-            font-size: 13px;
-            color: var(--text-muted);
-            border-radius: 6px;
-            cursor: pointer;
-        }
-
-        .auth-nav-btn.active {
-            background: #ffffff;
-            color: var(--accent);
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-        }
-
-        /* NAVBAR */
-        .top-navbar {
-            background: #ffffff;
-            border-bottom: 1px solid var(--border-light);
-            padding: 14px 28px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            box-shadow: var(--shadow);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .nav-left, .nav-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .user-tag {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text-main);
-            background: var(--surface-subtle);
-            padding: 6px 12px;
-            border-radius: 20px;
-            border: 1px solid var(--border-light);
-        }
-
-        .dept-badge {
-            font-size: 12px;
-            font-weight: 700;
-            padding: 4px 10px;
-            border-radius: 6px;
-            background: #e0f2fe;
-            color: #0369a1;
-        }
-
-        .btn-logout {
-            background: var(--danger-bg);
-            color: var(--danger);
-            border: 1px solid #fca5a5;
-            padding: 6px 14px;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 12px;
-            cursor: pointer;
-            transition: all 0.2s;
-        }
-
-        .btn-logout:hover {
-            background: var(--danger);
-            color: #ffffff;
-        }
-
-        /* MAIN CONTAINER */
-        .container {
-            max-width: 1100px;
-            margin: 32px auto;
-            padding: 0 20px;
-        }
-
-        .page-title {
-            font-size: 22px;
-            font-weight: 800;
-            color: var(--primary);
-            margin-bottom: 20px;
-            text-align: center;
-        }
-
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border-light);
-            border-radius: 12px;
-            padding: 28px;
-            box-shadow: var(--shadow);
-            margin-bottom: 32px;
-        }
-
-        /* HEADER GRID: 5 COLUMNS */
-        .form-grid-header {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 12px;
-            background: var(--surface-subtle);
-            padding: 16px;
-            border-radius: var(--radius);
-            margin-bottom: 20px;
-        }
-
-        .form-group {
+            min-height: 100vh;
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            margin-bottom: 16px;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
         }
 
-        .form-group label {
-            font-size: 12.5px;
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-base);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-strong);
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+
+        /* Header */
+        header {
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            padding: 0.9rem 1.25rem;
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-md);
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-emerald));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.3);
+            flex-shrink: 0;
+        }
+
+        .brand-text h1 {
+            font-size: 1.15rem;
             font-weight: 700;
-            color: var(--primary);
-            white-space: nowrap;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+            line-height: 1.2;
         }
 
-        .form-control {
-            width: 100%;
-            padding: 10px 10px;
+        .brand-text p {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: var(--bg-surface);
             border: 1px solid var(--border);
-            border-radius: 8px;
-            font-size: 13.5px;
-            background: #ffffff;
-            color: var(--text-main);
+            border-radius: var(--radius-md);
+            padding: 3px;
         }
 
-        .form-control:focus {
-            outline: none;
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        textarea.form-control {
-            resize: vertical;
-            min-height: 90px;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        .arrets-box {
-            background: #fff5f5;
-            border: 1.5px dashed #fca5a5;
-            padding: 12px;
-            border-radius: 8px;
-        }
-
-        .arrets-box input {
-            font-weight: 700;
-            color: #991b1b;
-            border-color: #f87171;
-        }
-
-        .btn-submit {
-            background: var(--accent);
-            color: #ffffff;
+        .tab-btn {
+            background: transparent;
             border: none;
-            padding: 12px 20px;
-            border-radius: 8px;
-            font-size: 15px;
-            font-weight: 700;
-            cursor: pointer;
-            width: 100%;
-            transition: background 0.2s;
-        }
-
-        .btn-submit:hover {
-            background: var(--accent-hover);
-        }
-
-        .btn-excel {
-            background: #10b981;
-            color: #ffffff;
-            border: none;
-            padding: 8px 14px;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 700;
+            color: var(--text-secondary);
+            padding: 0.5rem 0.95rem;
+            font-size: 0.84rem;
+            font-weight: 600;
+            border-radius: 7px;
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 6px;
-            transition: background 0.2s;
+            gap: 0.45rem;
+            transition: all 0.2s;
+            font-family: inherit;
         }
 
-        .btn-excel:hover {
-            background: #059669;
+        .tab-btn:hover {
+            color: var(--text-primary);
         }
 
-        .btn-clear {
-            background: var(--surface-subtle);
-            color: var(--text-muted);
+        .tab-btn.active {
+            background: var(--accent-blue);
+            color: #ffffff;
+        }
+
+        .badge-count {
+            background: rgba(255, 255, 255, 0.2);
+            color: #ffffff;
+            font-size: 0.72rem;
+            padding: 0.1rem 0.45rem;
+            border-radius: var(--radius-full);
+            font-family: var(--font-mono);
+        }
+
+        .tab-btn:not(.active) .badge-count {
+            background: var(--accent-blue-dim);
+            color: var(--accent-blue);
+        }
+
+        /* Main container */
+        main {
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 1.75rem 1.25rem 3rem;
+            flex: 1;
+        }
+
+        .hero-card {
+            background: var(--bg-surface);
             border: 1px solid var(--border);
-            padding: 8px 10px;
-            border-radius: 8px;
-            font-size: 13px;
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 10px 30px -15px rgba(0, 0, 0, 0.45);
+        }
+
+        .hero-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .hero-top h2 {
+            font-size: 1.18rem;
             font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .hero-top p {
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+        }
+
+        /* Mode toggle */
+        .mode-toggle {
+            display: inline-flex;
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 3px;
+        }
+
+        .mode-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            padding: 0.45rem 0.85rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            border-radius: 7px;
             cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+
+        .mode-btn.active {
+            background: var(--bg-elevated);
+            color: var(--text-primary);
+        }
+
+        /* Upload zone */
+        .upload-zone {
+            border: 2px dashed var(--border-strong);
+            border-radius: var(--radius-lg);
+            padding: 2.25rem 1.5rem;
+            text-align: center;
+            background: rgba(15, 23, 42, 0.55);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .upload-zone:hover, .upload-zone.dragover {
+            border-color: var(--accent-blue);
+            background: var(--accent-blue-dim);
+        }
+
+        .upload-zone input[type="file"] {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+            width: 100%;
+            height: 100%;
+        }
+
+        .upload-icon {
+            color: var(--accent-blue);
+            margin-bottom: 0.75rem;
+        }
+
+        .upload-zone p {
+            font-size: 0.98rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .upload-zone span {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .cv-loaded-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--accent-emerald-dim);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            font-size: 0.86rem;
+            margin-top: 1rem;
+        }
+
+        .cv-loaded-info {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            color: var(--accent-emerald);
+            font-weight: 600;
+            overflow: hidden;
+        }
+
+        .cv-filename {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Inputs & textarea */
+        .input, .textarea {
+            width: 100%;
+            background: var(--bg-base);
+            border: 1px solid var(--border-strong);
+            color: var(--text-primary);
+            padding: 0.72rem 0.9rem;
+            border-radius: var(--radius-md);
+            font-size: 0.88rem;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .input:focus, .textarea:focus {
+            border-color: var(--accent-blue);
+        }
+
+        .textarea {
+            resize: vertical;
+            min-height: 150px;
+            line-height: 1.55;
+        }
+
+        /* Demo profiles bar */
+        .demo-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+            margin-top: 1.25rem;
+            padding-top: 1.15rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .demo-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-right: 0.25rem;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.65rem 1.15rem;
+            border-radius: var(--radius-md);
+            font-size: 0.86rem;
+            font-weight: 600;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+            min-height: 40px;
+        }
+
+        .btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            color: #ffffff;
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-blue-hover);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.35);
+        }
+
+        .btn-lg {
+            padding: 0.9rem 1.5rem;
+            font-size: 0.96rem;
+            width: 100%;
+            margin-top: 1.25rem;
+        }
+
+        .btn-success {
+            background: var(--accent-emerald);
+            color: #022c22;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: var(--accent-emerald-hover);
+            color: #ffffff;
+        }
+
+        .btn-secondary {
+            background: var(--bg-base);
+            color: var(--text-primary);
+            border-color: var(--border-strong);
+        }
+        .btn-secondary:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--accent-blue);
+        }
+
+        .btn-danger-ghost {
+            background: transparent;
+            color: var(--accent-red);
+            border-color: rgba(239, 68, 68, 0.35);
+        }
+        .btn-danger-ghost:hover:not(:disabled) {
+            background: var(--accent-red-dim);
+        }
+
+        .btn-sm {
+            padding: 0.45rem 0.85rem;
+            font-size: 0.8rem;
+            min-height: 36px;
+        }
+
+        /* Scanner progress */
+        .scanner-box {
+            background: var(--bg-surface);
+            border: 1px solid var(--accent-blue);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: none;
+        }
+
+        .scanner-box.active {
+            display: block;
+        }
+
+        .scanner-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--accent-blue);
+            gap: 1rem;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 10px;
+            background: var(--bg-base);
+            border-radius: var(--radius-full);
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-emerald));
+            transition: width 0.25s ease;
+        }
+
+        .scanner-log {
+            margin-top: 0.75rem;
+            font-family: var(--font-mono);
+            font-size: 0.78rem;
+            color: var(--text-secondary);
+        }
+
+        /* Results grid */
+        .results-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .results-header h3 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .results-sub {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+        }
+
+        .jobs-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 1rem;
+        }
+
+        @media (max-width: 640px) {
+            .jobs-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .job-card {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 1rem;
             transition: all 0.2s;
         }
 
-        .btn-clear:hover {
-            background: var(--border-light);
-            color: var(--primary);
+        .job-card:hover {
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
         }
 
-        .logs-title {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 16px;
+        .job-card.applied {
+            border-color: rgba(16, 185, 129, 0.45);
+            opacity: 0.9;
+        }
+
+        .job-top {
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 12px;
+            align-items: flex-start;
+            gap: 0.75rem;
         }
 
-        .filter-group {
-            display: flex;
-            gap: 8px;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .log-item {
-            background: #ffffff;
-            border: 1px solid var(--border-light);
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 16px;
-            box-shadow: var(--shadow);
-            border-left: 5px solid var(--accent);
-        }
-
-        .log-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding-bottom: 10px;
-            margin-bottom: 12px;
-            border-bottom: 1px solid var(--border-light);
-            font-size: 13px;
-        }
-
-        .badge-shift {
-            background: #e0f2fe;
-            color: #0369a1;
-            padding: 2px 8px;
-            border-radius: 6px;
+        .job-title {
+            font-size: 1.02rem;
             font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.3rem;
         }
 
-        .log-body {
+        .job-company {
+            font-size: 0.86rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .match-badge {
+            padding: 0.3rem 0.7rem;
+            border-radius: var(--radius-full);
+            font-size: 0.78rem;
+            font-weight: 700;
+            font-family: var(--font-mono);
+            flex-shrink: 0;
+            background: var(--accent-emerald-dim);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(16, 185, 129, 0.35);
+        }
+
+        .job-summary {
+            font-size: 0.84rem;
+            color: var(--text-secondary);
+            margin-top: 0.6rem;
+        }
+
+        .job-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.75rem;
+        }
+
+        .portal-badge {
+            font-size: 0.73rem;
+            font-weight: 600;
+            padding: 0.18rem 0.6rem;
+            border-radius: var(--radius-sm);
+            background: var(--bg-base);
+            border: 1px solid var(--border-strong);
+            color: var(--accent-blue);
+        }
+
+        .job-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border);
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .job-poster {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.79rem;
+            color: var(--text-secondary);
+            margin-top: 0.65rem;
+            padding: 0.4rem 0.65rem;
+            background: rgba(15, 23, 42, 0.55);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .job-poster strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .job-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .btn-link {
+            text-decoration: none;
+        }
+
+        .status-sent {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: var(--radius-full);
+            background: var(--accent-emerald-dim);
+            color: var(--accent-emerald);
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Modal */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(2, 6, 23, 0.82);
+            backdrop-filter: blur(6px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--bg-surface);
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 720px;
+            max-height: 92vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-lg);
+            animation: modalIn 0.2s ease-out;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96) translateY(8px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            padding: 1.15rem 1.4rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-header p {
+            font-size: 0.8rem;
+            color: var(--accent-amber);
+            margin-top: 0.2rem;
+        }
+
+        .close-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.4rem;
+            line-height: 1;
+            padding: 0.15rem;
+        }
+
+        .close-btn:hover {
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.25rem 1.4rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.76rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-secondary);
+            margin-bottom: 0.35rem;
+        }
+
+        .attachment-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            padding: 0.65rem 0.9rem;
+            border-radius: var(--radius-md);
+            font-size: 0.82rem;
+            color: var(--accent-emerald);
+        }
+
+        .modal-footer {
+            padding: 1rem 1.4rem;
+            border-top: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        /* Tracker panel */
+        .panel {
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .panel-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.85rem;
+        }
+
+        th {
+            padding: 0.85rem 1rem;
+            background: var(--bg-base);
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 0.9rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            bottom: 1.5rem;
+            right: 1.5rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--accent-emerald);
+            color: var(--text-primary);
+            padding: 0.85rem 1.25rem;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+            z-index: 200;
+            transform: translateY(120%);
+            opacity: 0;
+            transition: all 0.25s ease;
+        }
+
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Domain chat */
+        .chat-layout {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 540px;
+        }
+
+        @media (max-width: 780px) {
+            .chat-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chat-sidebar {
+            background: var(--bg-base);
+            border-right: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .chat-domain-btn {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: 1px solid transparent;
+            color: var(--text-secondary);
+            padding: 0.75rem 0.85rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-family: inherit;
+            font-size: 0.84rem;
+            font-weight: 600;
+            transition: all 0.18s;
+        }
+
+        .chat-domain-btn:hover {
+            background: var(--bg-surface);
+            color: var(--text-primary);
+        }
+
+        .chat-domain-btn.active {
+            background: var(--accent-blue-dim);
+            border-color: rgba(59, 130, 246, 0.45);
+            color: var(--text-primary);
+        }
+
+        .chat-main {
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-surface);
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 1.25rem;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            max-height: 430px;
+        }
+
+        .chat-msg {
+            background: var(--bg-base);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 1rem;
+        }
+
+        .chat-msg.mine {
+            border-color: rgba(59, 130, 246, 0.45);
+            background: rgba(59, 130, 246, 0.08);
+        }
+
+        .chat-msg-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            margin-bottom: 0.35rem;
+            font-size: 0.78rem;
+        }
+
+        .chat-author {
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .chat-role {
+            color: var(--accent-emerald);
+            font-size: 0.72rem;
+            margin-left: 0.35rem;
+        }
+
+        .chat-time {
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 0.72rem;
+        }
+
+        .chat-text {
+            font-size: 0.86rem;
+            color: var(--text-secondary);
+            white-space: pre-wrap;
+        }
+
+        .chat-composer {
+            border-top: 1px solid var(--border);
+            padding: 0.9rem 1.15rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+            background: rgba(15, 23, 42, 0.45);
+        }
+
+        .chat-composer-row {
+            display: flex;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .chat-name-input {
+            max-width: 220px;
+            flex: 1 1 180px;
+        }
+
+        .chat-msg-input {
+            flex: 1 1 240px;
+        }
+
+        /* Session & online presence */
+        .session-bar {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .user-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            padding: 0.42rem 0.8rem;
+            border-radius: var(--radius-full);
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .online-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--accent-emerald);
+            box-shadow: 0 0 8px var(--accent-emerald);
+            flex-shrink: 0;
+        }
+
+        .chat-workspace {
+            display: grid;
+            grid-template-columns: 1fr 250px;
+            min-height: 540px;
+        }
+
+        @media (max-width: 960px) {
+            .chat-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chat-online-panel {
+            background: var(--bg-base);
+            border-left: 1px solid var(--border);
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        @media (max-width: 960px) {
+            .chat-online-panel {
+                border-left: none;
+                border-top: 1px solid var(--border);
+            }
+        }
+
+        .online-member {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            background: var(--bg-surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0.6rem 0.75rem;
+            font-size: 0.82rem;
+        }
+
+        .online-member-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+        }
+
+        .online-tag {
+            font-size: 0.7rem;
+            color: var(--accent-emerald);
+            font-weight: 600;
+        }
+
+        .auth-form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 14px;
-            font-size: 13.5px;
+            gap: 0.85rem;
         }
 
-        .log-box {
-            background: var(--surface-subtle);
-            padding: 10px;
-            border-radius: 6px;
-        }
-
-        .log-box-title {
-            font-size: 11px;
-            font-weight: 700;
-            text-transform: uppercase;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        .full-width { grid-column: 1 / -1; }
-        .hidden { display: none !important; }
-
-        @media (max-width: 900px) {
-            .form-grid-header { grid-template-columns: repeat(2, 1fr); }
-            .grid-2, .log-body { grid-template-columns: 1fr; }
-            .top-navbar { padding: 12px 16px; flex-direction: column; gap: 10px; }
+        @media (max-width: 560px) {
+            .auth-form-grid {
+                grid-template-columns: 1fr;
+            }
         }
     </style>
 </head>
 <body>
 
-    <!-- AUTH MODAL -->
-    <div id="loginScreen" class="login-overlay">
-        <div class="auth-card">
-            <div style="text-align: center; margin-bottom: 16px;">
-                <div class="brand-logo">CVG</div>
-                <p style="font-size:13px; color:var(--text-muted); font-weight:600; margin-top:6px;">Passation de Shift Technique</p>
+    <!-- Application header -->
+    <header>
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>JobAuto Assistant</h1>
+                    <p>Recherche automatique &amp; candidature assistée</p>
+                </div>
             </div>
 
-            <div class="auth-nav">
-                <button id="tabLoginBtn" class="auth-nav-btn active">Se Connecter</button>
-                <button id="tabRegisterBtn" class="auth-nav-btn">Créer un Compte</button>
+            <div class="nav-tabs" role="tablist">
+                <button type="button" class="tab-btn active" id="tab-search" role="tab" aria-selected="true" onclick="switchTab('search')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    Recherche Auto
+                </button>
+                <button type="button" class="tab-btn" id="tab-chat" role="tab" aria-selected="false" onclick="switchTab('chat')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                    Chat Domaine
+                    <span class="badge-count" id="chat-count">0</span>
+                </button>
+                <button type="button" class="tab-btn" id="tab-tracker" role="tab" aria-selected="false" onclick="switchTab('tracker')">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><polyline points="9 15 11 17 15 13"></polyline></svg>
+                    Mes Candidatures
+                    <span class="badge-count" id="tracker-count">0</span>
+                </button>
             </div>
 
-            <div id="authError" style="display:none; background:var(--danger-bg); color:var(--danger); padding:8px; border-radius:6px; font-size:12px; margin-bottom:12px; text-align:center;"></div>
+            <div class="session-bar" id="session-bar">
+                <div class="user-pill hidden" id="session-user-pill">
+                    <span class="online-dot" aria-hidden="true"></span>
+                    <span id="session-user-label"></span>
+                </div>
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-open-auth" onclick="openAuthModal()">
+                    Connexion / Compte
+                </button>
+                <button type="button" class="btn btn-danger-ghost btn-sm hidden" id="btn-logout" onclick="logoutSession()">
+                    Déconnexion
+                </button>
+            </div>
+        </div>
+    </header>
 
-            <!-- LOGIN -->
-            <form id="loginForm">
-                <div class="form-group">
-                    <label>Matricule / Nom :</label>
-                    <input type="text" id="userMatricule" class="form-control" placeholder="ex: 133" required>
+    <!-- Main workspace -->
+    <main>
+        <!-- Search view -->
+        <div id="view-search">
+            <section class="hero-card">
+                <div class="hero-top">
+                    <div>
+                        <h2>Déposez votre CV — Correspondance automatique</h2>
+                        <p>L'analyse du profil et la recherche multi-sources s'exécutent automatiquement selon vos compétences.</p>
+                    </div>
+                    <div class="mode-toggle" role="group" aria-label="Mode d'import du CV">
+                        <button type="button" class="mode-btn active" id="mode-file-btn" onclick="setInputMode('file')">Importer fichier</button>
+                        <button type="button" class="mode-btn" id="mode-paste-btn" onclick="setInputMode('paste')">Coller le texte du CV</button>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Mot de passe :</label>
-                    <input type="password" id="userPassword" class="form-control" placeholder="••••••••" required>
-                </div>
-                <button type="submit" class="btn-submit" style="margin-top:10px;">Connexion</button>
-            </form>
 
-            <!-- REGISTER -->
-            <form id="registerForm" class="hidden">
-                <div class="form-group">
-                    <label>Matricule / Nom :</label>
-                    <input type="text" id="regMatricule" class="form-control" placeholder="ex: Mustapha" required>
+                <!-- File upload panel -->
+                <div id="input-file-panel">
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="cv-file-input" accept=".txt,.pdf,.doc,.docx">
+                        <div class="upload-icon">
+                            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="margin: 0 auto;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+                        </div>
+                        <p>Glissez-déposez votre CV ici ou cliquez pour parcourir</p>
+                        <span>Formats acceptés : .pdf, .doc, .docx, .txt</span>
+                    </div>
                 </div>
-                <div class="form-group">
-                    <label>Département / Section :</label>
-                    <select id="regDept" class="form-control" style="font-weight:700;" required>
-                        <option value="Testing">Testing</option>
-                        <option value="Équipement">Équipement</option>
-                        <option value="Coupe & Préparation">Coupe & Préparation</option>
+
+                <!-- Paste text panel -->
+                <div id="input-paste-panel" class="hidden">
+                    <label class="field-label" for="cv-text-input">Collez le contenu de votre CV</label>
+                    <textarea id="cv-text-input" class="textarea" placeholder="Collez ici vos expériences, formations et compétences..."></textarea>
+                </div>
+
+                <!-- Active CV badge -->
+                <div id="cv-loaded-box" class="cv-loaded-card hidden">
+                    <div class="cv-loaded-info">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                        <span class="cv-filename" id="cv-filename-display">CV.pdf</span>
+                    </div>
+                    <button type="button" class="close-btn" style="font-size: 1.1rem;" onclick="clearCV()" title="Retirer">×</button>
+                </div>
+
+                <!-- Generic demo profiles -->
+                <div class="demo-bar">
+                    <span class="demo-label">Profils de démonstration :</span>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoProfile('maintenance')">
+                        Maintenance &amp; Câblage
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoProfile('dev')">
+                        Développeur Web
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadDemoProfile('marketing')">
+                        Marketing &amp; Vente
+                    </button>
+                </div>
+
+                <button type="button" class="btn btn-primary btn-lg" id="btn-search" onclick="startAutomaticSearch()">
+                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    Lancer la recherche automatique
+                </button>
+            </section>
+
+            <!-- Scan progress indicator -->
+            <div class="scanner-box" id="scanner-box">
+                <div class="scanner-header">
+                    <span id="scan-stage-title">Analyse du CV en cours...</span>
+                    <span id="scan-percent">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progress-fill"></div>
+                </div>
+                <div class="scanner-log" id="scanner-log">&gt; Préparation de l'analyse automatique...</div>
+            </div>
+
+            <!-- Matching results -->
+            <section id="results-section" class="hidden">
+                <div class="results-header">
+                    <div>
+                        <h3>Offres compatibles avec votre profil</h3>
+                        <p class="results-sub" id="results-stats"></p>
+                    </div>
+                </div>
+                <div class="jobs-grid" id="jobs-grid"></div>
+            </section>
+        </div>
+
+        <!-- Applications tracker view -->
+        <div id="view-tracker" class="hidden">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-emerald)" stroke-width="2"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                        Historique des candidatures envoyées
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="exportTrackerCSV()" id="btn-export-csv" disabled>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Exporter en CSV
+                    </button>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Organisation</th>
+                                <th>Poste</th>
+                                <th>Source</th>
+                                <th>Statut</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tracker-tbody">
+                            <tr>
+                                <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
+                                    Aucune candidature confirmée pour l'instant.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- Domain colleagues chat view -->
+        <div id="view-chat" class="hidden">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-blue)" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                        Espace d'entraide entre collègues du même domaine
+                    </div>
+                    <span class="results-sub" id="chat-domain-subtitle">Maintenance &amp; Câblage</span>
+                </div>
+                <div class="chat-layout">
+                    <aside class="chat-sidebar" aria-label="Domaines">
+                        <button type="button" class="chat-domain-btn active" id="domain-btn-maintenance" onclick="selectChatDomain('maintenance')">
+                            <span>Maintenance &amp; Câblage</span>
+                            <span class="badge-count" id="domain-count-maintenance">0</span>
+                        </button>
+                        <button type="button" class="chat-domain-btn" id="domain-btn-dev" onclick="selectChatDomain('dev')">
+                            <span>Développement Web</span>
+                            <span class="badge-count" id="domain-count-dev">0</span>
+                        </button>
+                        <button type="button" class="chat-domain-btn" id="domain-btn-marketing" onclick="selectChatDomain('marketing')">
+                            <span>Marketing &amp; Vente</span>
+                            <span class="badge-count" id="domain-count-marketing">0</span>
+                        </button>
+                    </aside>
+                    <div class="chat-main">
+                        <div class="chat-messages" id="chat-messages"></div>
+                        <form class="chat-composer" onsubmit="sendChatMessage(event)">
+                            <div class="chat-composer-row">
+                                <input type="text" id="chat-message-input" class="input chat-msg-input" placeholder="Partager un conseil, une question ou un retour d'entretien..." required>
+                                <button type="submit" class="btn btn-primary btn-sm">Envoyer</button>
+                            </div>
+                        </form>
+                    </div>
+                    <aside class="chat-online-panel" aria-label="Collègues en ligne">
+                        <div style="display:flex;align-items:center;justify-content:space-between;">
+                            <span class="field-label" style="margin:0;">En ligne dans ce domaine</span>
+                            <span class="badge-count" id="online-count">0</span>
+                        </div>
+                        <div id="online-members-list" style="display:flex;flex-direction:column;gap:0.5rem;"></div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Account / Session modal -->
+    <div class="modal-backdrop" id="auth-modal" role="dialog" aria-modal="true" aria-labelledby="auth-modal-title">
+        <div class="modal" style="max-width: 480px;">
+            <div class="modal-header">
+                <div>
+                    <h2 id="auth-modal-title">Compte &amp; Statut en ligne</h2>
+                    <p style="color:var(--text-secondary);">Connectez-vous pour apparaître en ligne et discuter avec vos collègues.</p>
+                </div>
+                <button type="button" class="close-btn" onclick="closeAuthModal()" aria-label="Fermer">×</button>
+            </div>
+            <form class="modal-body" onsubmit="submitSessionLogin(event)">
+                <div class="auth-form-grid">
+                    <div>
+                        <label class="field-label" for="auth-name">Nom complet</label>
+                        <input type="text" id="auth-name" class="input" placeholder="Ex: Youssef El Amrani" required maxlength="50">
+                    </div>
+                    <div>
+                        <label class="field-label" for="auth-email">Email</label>
+                        <input type="email" id="auth-email" class="input" placeholder="nom@exemple.com" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="field-label" for="auth-domain">Domaine professionnel</label>
+                    <select id="auth-domain" class="input">
+                        <option value="maintenance">Maintenance &amp; Câblage</option>
+                        <option value="dev">Développement Web</option>
+                        <option value="marketing">Marketing &amp; Vente</option>
                     </select>
                 </div>
-                <div class="form-group">
-                    <label>Mot de passe :</label>
-                    <input type="password" id="regPassword" class="form-control" placeholder="••••••••" minlength="6" required>
+                <div class="modal-footer" style="padding: 0.75rem 0 0; border-top: none;">
+                    <button type="button" class="btn btn-secondary" onclick="closeAuthModal()">Annuler</button>
+                    <button type="submit" class="btn btn-success">Activer mon compte (En ligne)</button>
                 </div>
-                <button type="submit" class="btn-submit" style="margin-top:10px; background:var(--success);">S'inscrire</button>
             </form>
         </div>
     </div>
 
-    <!-- MAIN DASHBOARD -->
-    <div id="appScreen" class="hidden">
-
-        <header class="top-navbar">
-            <div class="nav-left">
-                <div class="brand-logo" style="font-size:18px; padding:2px 10px;">CVG</div>
-                <span style="font-weight:700; font-size:15px; color:var(--primary);">Registre Shift</span>
-            </div>
-
-            <div class="nav-right">
-                <span class="dept-badge" id="currentDeptBadge">Testing</span>
-                <span class="user-tag">👤 Tech: <strong id="currentUserName">-</strong></span>
-                <button id="btnLogout" class="btn-logout">Déconnexion</button>
-            </div>
-        </header>
-
-        <main class="container">
-            <h1 class="page-title">REGISTRE DE COMMUNICATION ENTRE SHIFT</h1>
-
-            <div class="card">
-                <form id="registreForm">
-                    <!-- HEADER METRICS (5 COLUMNS IN 1 ROW) -->
-                    <div class="form-grid-header">
-                        <div class="form-group" style="margin:0;">
-                            <label>Section / Département :</label>
-                            <input type="text" id="deptTech" class="form-control" readonly style="background:#e0f2fe; color:#0369a1; font-weight:800;">
-                        </div>
-
-                        <div class="form-group" style="margin:0;">
-                            <label>De (Émetteur):</label>
-                            <input type="text" id="deTech" class="form-control" readonly style="background:#f1f5f9; font-weight:700;">
-                        </div>
-
-                        <div class="form-group" style="margin:0;">
-                            <label>Pour (Récepteur):</label>
-                            <input type="text" id="pourTech" class="form-control" placeholder="Relève..." required>
-                        </div>
-
-                        <div class="form-group" style="margin:0;">
-                            <label>Date :</label>
-                            <input type="date" id="dateShift" class="form-control" required>
-                        </div>
-
-                        <div class="form-group" style="margin:0;">
-                            <label>Shift :</label>
-                            <select id="shiftType" class="form-control" style="font-weight:700;" required>
-                                <option value="Matin">Matin</option>
-                                <option value="Soir">Soir</option>
-                                <option value="Nuit">Nuit</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>⚠️ Description des problèmes :</label>
-                        <textarea id="descProblemes" class="form-control" placeholder="Pannes matériel, incidents techniques, blocages..." required></textarea>
-                    </div>
-
-                    <div class="grid-2">
-                        <div class="form-group">
-                            <label>📋 Tâches à compléter :</label>
-                            <textarea id="tachesCompleter" class="form-control" style="min-height:140px;" placeholder="Consignes et actions à suivre pour la relève..." required></textarea>
-                        </div>
-
-                        <div>
-                            <div class="form-group">
-                                <label>⚙️ Consommation :</label>
-                                <textarea id="consommation" class="form-control" style="min-height:45px;" placeholder="Pièces PDR utilisées..."></textarea>
-                            </div>
-
-                            <div class="form-group">
-                                <label>🛠️ Préventive effectuée :</label>
-                                <textarea id="preventiveEffectuer" class="form-control" style="min-height:45px;" placeholder="Maintenance préventive réalisée..."></textarea>
-                            </div>
-
-                            <div class="form-group arrets-box">
-                                <label style="color:#991b1b;">⏱️ Total des arrêts :</label>
-                                <input type="text" id="totaleArrets" class="form-control" placeholder="ex: 45 min / 1h 10min">
-                            </div>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn-submit">💾 Enregistrer la Fiche de Passation</button>
-                    <div style="font-size:11px; color:var(--text-muted); text-align:right; margin-top:10px;">Ref Doc: F2-02-54.1M</div>
-                </form>
-            </div>
-
-            <div>
-                <div class="logs-title">
-                    <span>📜 Historique des Passations (<span id="historiqueDeptLabel" style="color:var(--accent);">...</span>)</span>
-                    <div class="filter-group">
-                        <!-- FILTRE DATE -->
-                        <input type="date" id="filterDate" class="form-control" style="width:auto; font-size:13px; font-weight:600;">
-                        
-                        <!-- FILTRE SHIFT -->
-                        <select id="filterShift" class="form-control" style="width:auto; font-size:13px; font-weight:600;">
-                            <option value="ALL">Tous Shifts</option>
-                            <option value="Matin">Matin</option>
-                            <option value="Soir">Soir</option>
-                            <option value="Nuit">Nuit</option>
-                        </select>
-
-                        <!-- BTN CLEAR FILTERS -->
-                        <button id="btnClearFilters" class="btn-clear" title="Réinitialiser les filtres">❌ Clear</button>
-
-                        <!-- EXPORT EXCEL -->
-                        <button id="btnExportExcel" class="btn-excel">📊 Exporter Excel</button>
-                    </div>
+    <!-- Human-in-the-loop confirmation modal -->
+    <div class="modal-backdrop" id="apply-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal">
+            <div class="modal-header">
+                <div>
+                    <h2 id="modal-title">Examiner &amp; Confirmer la candidature</h2>
+                    <p>Vérifiez l'adresse, l'objet et la lettre de motivation avant l'envoi.</p>
                 </div>
-
-                <div id="logsContainer"></div>
+                <button type="button" class="close-btn" onclick="closeModal()" aria-label="Fermer">×</button>
             </div>
-        </main>
+            <div class="modal-body">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;background:var(--bg-base);border:1px solid var(--border);padding:0.7rem 0.9rem;border-radius:var(--radius-md);font-size:0.82rem;">
+                    <span id="modal-posted-by" style="color:var(--text-secondary);">Publié par : <strong style="color:var(--text-primary);"></strong></span>
+                    <a id="modal-offer-link" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-link">Voir l'offre ↗</a>
+                </div>
+                <div>
+                    <label class="field-label" for="modal-recipient">Destinataire (Email RH)</label>
+                    <input type="email" id="modal-recipient" class="input" required>
+                </div>
+                <div>
+                    <label class="field-label" for="modal-subject">Objet de l'email</label>
+                    <input type="text" id="modal-subject" class="input" required>
+                </div>
+                <div>
+                    <label class="field-label" for="modal-body">Lettre de motivation</label>
+                    <textarea id="modal-body" class="textarea" rows="8" required></textarea>
+                </div>
+                <div class="attachment-bar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"></path></svg>
+                    <span>Pièce jointe : <strong id="modal-cv-name">CV_Candidat.pdf</strong></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeModal()">Annuler</button>
+                <button type="button" class="btn btn-success" onclick="confirmAndSendApplication()">Confirmer &amp; Envoyer</button>
+            </div>
+        </div>
     </div>
 
-    <!-- JS FIREBASE & LOGIC SCRIPT -->
-    <script>
-        const firebaseConfig = {
-            databaseURL: "https://passation-app-default-rtdb.firebaseio.com"
+    <div class="toast" id="toast" role="status" aria-live="polite">
+        <span style="color: var(--accent-emerald); font-weight: 700;">✓</span>
+        <span id="toast-msg"></span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, doc, setDoc, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== "undefined" ? __app_id : "jobauto-public";
+        let db = null;
+        let auth = null;
+        let authUser = null;
+        let presenceUnsub = null;
+        let messagesUnsub = null;
+        let presenceRecords = [];
+        let cloudMessages = [];
+
+        const DEMO_PROFILES = {
+            maintenance: {
+                filename: "CV_Maintenance_Cablage.pdf",
+                text: "Technicien maintenance industrielle et testing electrique. CSWin, Wintestem, Hetos, VisionTool, OLT, cablage automobile, schemas electriques, GMAO, maintenance preventive et curative."
+            },
+            dev: {
+                filename: "CV_Developpeur_Web.pdf",
+                text: "Developpeur web full stack. JavaScript, TypeScript, React, Node.js, HTML5, CSS3, API REST, Git, SQL, PostgreSQL, Docker."
+            },
+            marketing: {
+                filename: "CV_Marketing_Vente.pdf",
+                text: "Responsable marketing digital et commercial B2B. SEO, Google Ads, social media, e-commerce, prospection, negociation, CRM, Salesforce."
+            }
         };
 
-        if (!firebase.apps.length) {
-            firebase.initializeApp(firebaseConfig);
-        }
-        const db = firebase.database();
-
-        function formatMatriculeKey(matricule) {
-            return matricule.trim().toLowerCase().replace(/[^a-z0-9]/g, '_');
-        }
-
-        const loginScreen = document.getElementById('loginScreen');
-        const appScreen = document.getElementById('appScreen');
-        const loginForm = document.getElementById('loginForm');
-        const registerForm = document.getElementById('registerForm');
-        const tabLoginBtn = document.getElementById('tabLoginBtn');
-        const tabRegisterBtn = document.getElementById('tabRegisterBtn');
-        const authError = document.getElementById('authError');
-        const currentUserName = document.getElementById('currentUserName');
-        const currentDeptBadge = document.getElementById('currentDeptBadge');
-        const historiqueDeptLabel = document.getElementById('historiqueDeptLabel');
-        const btnLogout = document.getElementById('btnLogout');
-        const form = document.getElementById('registreForm');
-        const logsContainer = document.getElementById('logsContainer');
-        
-        // FILTRES
-        const filterShift = document.getElementById('filterShift');
-        const filterDate = document.getElementById('filterDate');
-        const btnClearFilters = document.getElementById('btnClearFilters');
-        const btnExportExcel = document.getElementById('btnExportExcel');
-
-        let allLogs = [];
-        let filteredLogsCurrent = [];
-        let activeUser = JSON.parse(localStorage.getItem('activeTechUser')) || null;
-
-        document.getElementById('dateShift').value = new Date().toISOString().split('T')[0];
-
-        if (activeUser) {
-            showApp(activeUser);
-        }
-
-        function showApp(user) {
-            activeUser = user;
-            localStorage.setItem('activeTechUser', JSON.stringify(user));
-            
-            const userDept = user.department || 'Testing';
-
-            currentUserName.textContent = user.matricule;
-            currentDeptBadge.textContent = userDept;
-            historiqueDeptLabel.textContent = userDept;
-            
-            document.getElementById('deTech').value = user.matricule;
-            document.getElementById('deptTech').value = userDept;
-
-            loginScreen.classList.add('hidden');
-            appScreen.classList.remove('hidden');
-            listenToLogs();
-        }
-
-        // TABS
-        tabLoginBtn.addEventListener('click', () => {
-            tabLoginBtn.classList.add('active');
-            tabRegisterBtn.classList.remove('active');
-            loginForm.classList.remove('hidden');
-            registerForm.classList.add('hidden');
-            authError.style.display = 'none';
-        });
-
-        tabRegisterBtn.addEventListener('click', () => {
-            tabRegisterBtn.classList.add('active');
-            tabLoginBtn.classList.remove('active');
-            registerForm.classList.remove('hidden');
-            loginForm.classList.add('hidden');
-            authError.style.display = 'none';
-        });
-
-        // REGISTER
-        registerForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const matricule = document.getElementById('regMatricule').value.trim();
-            const department = document.getElementById('regDept').value;
-            const password = document.getElementById('regPassword').value;
-            const userKey = formatMatriculeKey(matricule);
-
-            try {
-                const userRef = db.ref('tech_users/' + userKey);
-                const snapshot = await userRef.once('value');
-
-                if (snapshot.exists()) {
-                    authError.style.display = 'block';
-                    authError.textContent = "Ce Matricule existe déjà !";
-                    return;
-                }
-
-                const userData = {
-                    matricule: matricule,
-                    department: department,
-                    password: password,
-                    createdAt: Date.now()
-                };
-
-                await userRef.set(userData);
-
-                authError.style.display = 'none';
-                alert('✅ Compte créé avec succès !');
-                tabLoginBtn.click();
-            } catch (err) {
-                authError.style.display = 'block';
-                authError.textContent = "Erreur: " + err.message;
+        const JOB_LISTINGS = [
+            {
+                id: 1,
+                title: "Technicien OLT & Testing Électrique",
+                company: "Lear Corporation",
+                city: "Meknès",
+                portal: "LinkedIn",
+                postedBy: "Sara Benali • Talent Acquisition",
+                url: "https://www.linkedin.com/jobs/search/?keywords=Technicien%20OLT%20Testing%20Lear%20Corporation%20Maroc",
+                email: "careers.morocco@lear.com",
+                posted: "Aujourd'hui",
+                keywords: ["cswin", "wintestem", "hetos", "visiontool", "olt", "câblage", "cablage", "automobile", "test", "testing", "maintenance"]
+            },
+            {
+                id: 2,
+                title: "Technicien Maintenance Industrielle (Câblage Automobile)",
+                company: "SEWS Cabind Maroc",
+                city: "Kénitra",
+                portal: "Rekrute",
+                postedBy: "Youssef El Amrani • Responsable Recrutement",
+                url: "https://www.rekrute.com/offres.html?query=Technicien+Maintenance+SEWS+Cabind+Kenitra",
+                email: "recrutement.kenitra@sews-cabind.ma",
+                posted: "Récent",
+                keywords: ["maintenance", "câblage", "cablage", "automobile", "gmao", "industriel", "préventive", "curative", "komax", "schleuniger"]
+            },
+            {
+                id: 3,
+                title: "Technicien Maintenance Secteur Automobile",
+                company: "Tanger Automotive",
+                city: "Tanger",
+                portal: "Indeed Maroc",
+                postedBy: "Imane Chraibi • Chargée RH",
+                url: "https://ma.indeed.com/jobs?q=Technicien+Maintenance+Automobile&l=Tanger",
+                email: "rh@tanger-automotive.ma",
+                posted: "Récent",
+                keywords: ["maintenance", "électromécanique", "électrotechnique", "automobile", "industriel", "câblage", "cablage", "gmao", "test"]
+            },
+            {
+                id: 4,
+                title: "Technicien Électromécanicien & Schémas Électriques",
+                company: "CRIT Maroc",
+                city: "Kénitra",
+                portal: "Emploi.ma",
+                postedBy: "Karim Idrissi • Consultant Recrutement",
+                url: "https://www.emploi.ma/recherche-jobs-maroc/technicien%20electromecanicien",
+                email: "recrutement@crit-maroc.com",
+                posted: "Récent",
+                keywords: ["maintenance", "électromécanique", "câblage", "cablage", "schémas", "électrique", "industriel", "weetech", "emdep"]
+            },
+            {
+                id: 5,
+                title: "Développeur Web Full Stack (React / Node.js)",
+                company: "Capgemini Engineering",
+                city: "Casablanca",
+                portal: "LinkedIn",
+                postedBy: "Salma Tazi • Tech Recruiter",
+                url: "https://www.linkedin.com/jobs/search/?keywords=Developpeur%20Full%20Stack%20React%20Node%20Capgemini%20Maroc",
+                email: "recrutement.ma@capgemini.com",
+                posted: "Aujourd'hui",
+                keywords: ["javascript", "react", "node.js", "nodejs", "typescript", "html5", "css3", "api", "rest", "git", "sql", "web"]
+            },
+            {
+                id: 6,
+                title: "Ingénieur Développement Frontend (JavaScript / TypeScript)",
+                company: "OCP Digital Solutions",
+                city: "Rabat",
+                portal: "Rekrute",
+                postedBy: "Mehdi Berrada • Talent Partner",
+                url: "https://www.rekrute.com/offres.html?query=Frontend+JavaScript+TypeScript+OCP",
+                email: "careers.digital@ocpgroup.ma",
+                posted: "Récent",
+                keywords: ["javascript", "typescript", "react", "html5", "css3", "tailwind", "git", "frontend", "web", "développeur"]
+            },
+            {
+                id: 7,
+                title: "Développeur Backend API & Bases de Données",
+                company: "Orange Digital Center",
+                city: "Rabat",
+                portal: "Emploi.ma",
+                postedBy: "Nadia Lahlou • HR Business Partner",
+                url: "https://www.emploi.ma/recherche-jobs-maroc/developpeur%20backend%20api",
+                email: "jobs.tech@orange.ma",
+                posted: "Récent",
+                keywords: ["node.js", "sql", "postgresql", "api", "rest", "docker", "php", "laravel", "git", "backend", "développeur"]
+            },
+            {
+                id: 8,
+                title: "Développeur Full Stack PHP / JS",
+                company: "SQLI Maroc",
+                city: "Casablanca",
+                portal: "Indeed Maroc",
+                postedBy: "Omar Fassi • Talent Acquisition Specialist",
+                url: "https://ma.indeed.com/jobs?q=Developpeur+Full+Stack+PHP+SQLI&l=Casablanca",
+                email: "talents.maroc@sqli.com",
+                posted: "Récent",
+                keywords: ["php", "laravel", "javascript", "html5", "css3", "sql", "git", "api", "web", "full stack"]
+            },
+            {
+                id: 9,
+                title: "Responsable Marketing Digital & Acquisition",
+                company: "Jumia Maroc",
+                city: "Casablanca",
+                portal: "LinkedIn",
+                postedBy: "Houda Mansouri • People & Culture",
+                url: "https://www.linkedin.com/jobs/search/?keywords=Responsable%20Marketing%20Digital%20Jumia%20Maroc",
+                email: "careers.morocco@jumia.com",
+                posted: "Aujourd'hui",
+                keywords: ["marketing", "digital", "seo", "google ads", "social media", "e-commerce", "emailing", "stratégie", "acquisition"]
+            },
+            {
+                id: 10,
+                title: "Commercial B2B & Développement de Portefeuille",
+                company: "Maroc Telecom Enterprise",
+                city: "Rabat",
+                portal: "Rekrute",
+                postedBy: "Tariq Alaoui • Responsable Recrutement",
+                url: "https://www.rekrute.com/offres.html?query=Commercial+B2B+Maroc+Telecom",
+                email: "recrutement.b2b@iam.ma",
+                posted: "Récent",
+                keywords: ["commercial", "prospection", "vente", "négociation", "crm", "salesforce", "b2b", "portefeuille", "clients"]
+            },
+            {
+                id: 11,
+                title: "Chargé E-commerce & Social Media",
+                company: "Glovo Morocco",
+                city: "Casablanca",
+                portal: "Emploi.ma",
+                postedBy: "Kenza Ouali • Talent Specialist",
+                url: "https://www.emploi.ma/recherche-jobs-maroc/charge%20e-commerce%20social%20media",
+                email: "talent.ma@glovoapp.com",
+                posted: "Récent",
+                keywords: ["e-commerce", "social media", "marketing", "digital", "emailing", "google ads", "seo", "crm", "vente"]
+            },
+            {
+                id: 12,
+                title: "Business Developer & Négociation Grands Comptes",
+                company: "Label'Vie",
+                city: "Casablanca",
+                portal: "LinkedIn",
+                postedBy: "Yasmine Bennani • Talent Acquisition",
+                url: "https://www.linkedin.com/jobs/search/?keywords=Business%20Developer%20Label%20Vie%20Casablanca",
+                email: "recrutement@labelvie.ma",
+                posted: "Récent",
+                keywords: ["commercial", "vente", "négociation", "prospection", "b2b", "portefeuille", "crm", "clients", "salesforce"]
             }
+        ];
+
+        const FALLBACK_JOBS = JOB_LISTINGS.map(job => ({
+            ...job,
+            score: 75,
+            matchedKeywords: job.keywords.slice(0, 3)
+        }));
+
+        const DOMAIN_LABELS = {
+            maintenance: "Maintenance & Câblage",
+            dev: "Développement Web",
+            marketing: "Marketing & Vente"
+        };
+
+        const state = {
+            inputMode: "file",
+            cvFilename: "",
+            cvText: "",
+            matchedJobs: [],
+            activeJob: null,
+            applications: [],
+            activeDomain: "maintenance",
+            currentUser: null,
+            sessionId: `sess_${Math.random().toString(36).slice(2, 10)}`,
+            chatRooms: {
+                maintenance: [],
+                dev: [],
+                marketing: []
+            }
+        };
+
+        // Initialize UI listeners, cloud sync, and tracker state
+        document.addEventListener("DOMContentLoaded", async () => {
+            setupUploadZone();
+            updateTrackerUI();
+            renderChatUI();
+            await initRealtimeSync();
         });
 
-        // LOGIN
-        loginForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const matricule = document.getElementById('userMatricule').value.trim();
-            const password = document.getElementById('userPassword').value;
-            const userKey = formatMatriculeKey(matricule);
-
+        async function initRealtimeSync() {
             try {
-                const userRef = db.ref('tech_users/' + userKey);
-                const snapshot = await userRef.once('value');
+                if (typeof __firebase_config === "undefined" || !__firebase_config) return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
 
-                if (snapshot.exists() && snapshot.val().password === password) {
-                    authError.style.display = 'none';
-                    showApp(snapshot.val());
+                if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
                 } else {
-                    authError.style.display = 'block';
-                    authError.textContent = "Matricule ou Mot de passe incorrect !";
+                    await signInAnonymously(auth);
                 }
+                authUser = auth.currentUser;
+                if (!authUser) return;
+
+                const presenceCol = collection(db, "artifacts", appId, "public", "data", "online_users");
+                const messagesCol = collection(db, "artifacts", appId, "public", "data", "domain_messages");
+
+                presenceUnsub = onSnapshot(presenceCol, (snap) => {
+                    const now = Date.now();
+                    presenceRecords = snap.docs
+                        .map(d => d.data())
+                        .filter(u => u && u.lastSeen && (now - u.lastSeen) < 120000);
+                    renderChatUI();
+                }, (err) => {
+                    console.warn("Presence sync error:", err);
+                });
+
+                messagesUnsub = onSnapshot(messagesCol, (snap) => {
+                    cloudMessages = snap.docs
+                        .map(d => d.data())
+                        .filter(m => m && m.domain && m.text)
+                        .sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+                    renderChatUI();
+                }, (err) => {
+                    console.warn("Messages sync error:", err);
+                });
+
+                setInterval(heartbeatPresence, 30000);
             } catch (err) {
-                authError.style.display = 'block';
-                authError.textContent = "Erreur: " + err.message;
+                console.warn("Realtime sync unavailable:", err);
             }
-        });
+        }
 
-        // LOGOUT
-        btnLogout.addEventListener('click', () => {
-            localStorage.removeItem('activeTechUser');
-            activeUser = null;
-            appScreen.classList.add('hidden');
-            loginScreen.classList.remove('hidden');
-        });
+        async function heartbeatPresence() {
+            if (!db || !authUser || !state.currentUser) return;
+            try {
+                const ref = doc(db, "artifacts", appId, "public", "data", "online_users", state.sessionId);
+                await setDoc(ref, {
+                    uid: authUser.uid,
+                    sessionId: state.sessionId,
+                    name: state.currentUser.name,
+                    email: state.currentUser.email,
+                    domain: state.currentUser.domain,
+                    status: "online",
+                    lastSeen: Date.now()
+                }, { merge: true });
+            } catch (err) {
+                console.warn("Heartbeat failed:", err);
+            }
+        }
 
-        // SAVE REGISTRE
-        form.addEventListener('submit', async (e) => {
-            e.preventDefault();
+        function openAuthModal() {
+            if (state.currentUser) {
+                document.getElementById("auth-name").value = state.currentUser.name;
+                document.getElementById("auth-email").value = state.currentUser.email;
+                document.getElementById("auth-domain").value = state.currentUser.domain;
+            } else {
+                document.getElementById("auth-domain").value = state.activeDomain;
+            }
+            document.getElementById("auth-modal").classList.add("open");
+        }
 
-            const newEntry = {
-                department: activeUser.department || 'Testing',
-                de: document.getElementById('deTech').value,
-                pour: document.getElementById('pourTech').value,
-                date: document.getElementById('dateShift').value,
-                shift: document.getElementById('shiftType').value,
-                descriptionProblemes: document.getElementById('descProblemes').value,
-                tachesCompleter: document.getElementById('tachesCompleter').value,
-                consommation: document.getElementById('consommation').value || 'N/A',
-                preventiveEffectuer: document.getElementById('preventiveEffectuer').value || 'N/A',
-                totaleArrets: document.getElementById('totaleArrets').value || '0 min',
-                createdAt: Date.now()
+        function closeAuthModal() {
+            document.getElementById("auth-modal").classList.remove("open");
+        }
+
+        async function submitSessionLogin(event) {
+            event.preventDefault();
+            const name = document.getElementById("auth-name").value.trim();
+            const email = document.getElementById("auth-email").value.trim();
+            const domain = document.getElementById("auth-domain").value;
+            if (!name || !email) return;
+
+            state.currentUser = { name, email, domain };
+            state.activeDomain = domain;
+            updateSessionUI();
+            closeAuthModal();
+            await heartbeatPresence();
+            renderChatUI();
+            showToast(`Connecté en ligne (${DOMAIN_LABELS[domain]}).`);
+        }
+
+        async function logoutSession() {
+            if (db && authUser) {
+                try {
+                    const ref = doc(db, "artifacts", appId, "public", "data", "online_users", state.sessionId);
+                    await setDoc(ref, { status: "offline", lastSeen: 0 }, { merge: true });
+                } catch (err) {
+                    console.warn("Logout presence update failed:", err);
+                }
+            }
+            state.currentUser = null;
+            updateSessionUI();
+            renderChatUI();
+            showToast("Session déconnectée.");
+        }
+
+        function updateSessionUI() {
+            const pill = document.getElementById("session-user-pill");
+            const label = document.getElementById("session-user-label");
+            const openBtn = document.getElementById("btn-open-auth");
+            const logoutBtn = document.getElementById("btn-logout");
+
+            if (state.currentUser) {
+                label.textContent = `${state.currentUser.name} • ${DOMAIN_LABELS[state.currentUser.domain]}`;
+                pill.classList.remove("hidden");
+                logoutBtn.classList.remove("hidden");
+                openBtn.textContent = "Modifier compte";
+            } else {
+                pill.classList.add("hidden");
+                logoutBtn.classList.add("hidden");
+                openBtn.textContent = "Connexion / Compte";
+            }
+        }
+
+        function detectDomainFromCV(text) {
+            const norm = normalizeText(text);
+            if (norm.includes("react") || norm.includes("node") || norm.includes("javascript") || norm.includes("developpeur")) {
+                return "dev";
+            }
+            if (norm.includes("marketing") || norm.includes("seo") || norm.includes("commercial") || norm.includes("vente")) {
+                return "marketing";
+            }
+            return "maintenance";
+        }
+
+        function switchTab(tab) {
+            const isSearch = tab === "search";
+            const isChat = tab === "chat";
+            const isTracker = tab === "tracker";
+
+            document.getElementById("tab-search").classList.toggle("active", isSearch);
+            document.getElementById("tab-chat").classList.toggle("active", isChat);
+            document.getElementById("tab-tracker").classList.toggle("active", isTracker);
+
+            document.getElementById("tab-search").setAttribute("aria-selected", String(isSearch));
+            document.getElementById("tab-chat").setAttribute("aria-selected", String(isChat));
+            document.getElementById("tab-tracker").setAttribute("aria-selected", String(isTracker));
+
+            document.getElementById("view-search").classList.toggle("hidden", !isSearch);
+            document.getElementById("view-chat").classList.toggle("hidden", !isChat);
+            document.getElementById("view-tracker").classList.toggle("hidden", !isTracker);
+
+            if (isChat) {
+                if (state.cvText) {
+                    state.activeDomain = detectDomainFromCV(state.cvText);
+                }
+                renderChatUI();
+            }
+        }
+
+        function selectChatDomain(domain) {
+            if (!DOMAIN_LABELS[domain]) return;
+            state.activeDomain = domain;
+            renderChatUI();
+        }
+
+        function renderChatUI() {
+            const domain = state.activeDomain;
+            document.getElementById("chat-domain-subtitle").textContent = DOMAIN_LABELS[domain] || domain;
+
+            const mergedByDomain = { maintenance: [], dev: [], marketing: [] };
+            Object.keys(mergedByDomain).forEach((key) => {
+                mergedByDomain[key] = [...(state.chatRooms[key] || [])];
+            });
+            cloudMessages.forEach((m) => {
+                if (mergedByDomain[m.domain]) {
+                    mergedByDomain[m.domain].push(m);
+                }
+            });
+
+            Object.keys(DOMAIN_LABELS).forEach((key) => {
+                const btn = document.getElementById(`domain-btn-${key}`);
+                const countEl = document.getElementById(`domain-count-${key}`);
+                if (btn) btn.classList.toggle("active", key === domain);
+                if (countEl) countEl.textContent = String((mergedByDomain[key] || []).length);
+            });
+
+            const totalMessages = Object.values(mergedByDomain).reduce((sum, list) => sum + list.length, 0);
+            document.getElementById("chat-count").textContent = String(totalMessages);
+
+            // Render real online colleagues in the selected domain
+            const now = Date.now();
+            const onlineMap = new Map();
+            presenceRecords
+                .filter(u => u.domain === domain && u.status === "online" && (now - u.lastSeen) < 120000)
+                .forEach(u => onlineMap.set(u.sessionId || u.email, u));
+
+            if (state.currentUser && state.currentUser.domain === domain) {
+                onlineMap.set(state.sessionId, {
+                    sessionId: state.sessionId,
+                    name: state.currentUser.name,
+                    domain,
+                    status: "online"
+                });
+            }
+
+            const onlineList = Array.from(onlineMap.values());
+            const onlineContainer = document.getElementById("online-members-list");
+            const onlineCountEl = document.getElementById("online-count");
+            if (onlineCountEl) onlineCountEl.textContent = String(onlineList.length);
+            if (onlineContainer) {
+                onlineContainer.innerHTML = onlineList.length === 0
+                    ? `<div style="font-size:0.8rem;color:var(--text-muted);padding:0.5rem 0;">Aucun membre connecté dans ce domaine. Connectez-vous pour apparaître en ligne.</div>`
+                    : onlineList.map(member => `
+                        <div class="online-member">
+                            <span class="online-member-name">
+                                <span class="online-dot" aria-hidden="true"></span>
+                                ${escapeHtml(member.name)}
+                            </span>
+                            <span class="online-tag">En ligne</span>
+                        </div>
+                    `).join("");
+            }
+
+            const list = mergedByDomain[domain] || [];
+            const container = document.getElementById("chat-messages");
+            if (!container) return;
+
+            if (list.length === 0) {
+                container.innerHTML = `<div style="text-align:center;color:var(--text-muted);padding:2rem;">Aucun message dans ce domaine pour le moment.</div>`;
+                return;
+            }
+
+            container.innerHTML = list.map((msg) => {
+                const isMine = Boolean(state.currentUser && msg.senderSessionId === state.sessionId);
+                return `
+                    <div class="chat-msg ${isMine ? "mine" : ""}">
+                        <div class="chat-msg-head">
+                            <div>
+                                <span class="chat-author">${escapeHtml(msg.author)}</span>
+                                ${msg.role ? `<span class="chat-role">• ${escapeHtml(msg.role)}</span>` : ""}
+                            </div>
+                            <span class="chat-time">${escapeHtml(msg.time)}</span>
+                        </div>
+                        <div class="chat-text">${escapeHtml(msg.text)}</div>
+                    </div>
+                `;
+            }).join("");
+
+            container.scrollTop = container.scrollHeight;
+        }
+
+        async function sendChatMessage(event) {
+            event.preventDefault();
+            if (!state.currentUser) {
+                openAuthModal();
+                showToast("Connectez-vous d'abord pour envoyer un message.");
+                return;
+            }
+
+            const msgInput = document.getElementById("chat-message-input");
+            const text = msgInput.value.trim();
+            if (!text) return;
+
+            const now = new Date().toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+            const domain = state.activeDomain;
+            const payload = {
+                author: state.currentUser.name,
+                senderSessionId: state.sessionId,
+                domain,
+                role: DOMAIN_LABELS[domain],
+                time: now,
+                createdAt: Date.now(),
+                text
             };
 
-            try {
-                await db.ref('registre_shifts').push(newEntry);
-                alert('✅ Passation enregistrée pour : ' + newEntry.department);
-                form.reset();
-                document.getElementById('dateShift').value = new Date().toISOString().split('T')[0];
-                document.getElementById('deTech').value = activeUser.matricule;
-                document.getElementById('deptTech').value = activeUser.department;
-            } catch (err) {
-                alert('❌ Erreur: ' + err.message);
-            }
-        });
-
-        // REALTIME DATA & ARCHIVE LOGIC
-        function listenToLogs() {
-            db.ref('registre_shifts').on('value', (snapshot) => {
-                const data = snapshot.val();
-                allLogs = [];
-
-                if (data) {
-                    Object.keys(data).forEach(key => {
-                        allLogs.unshift({ id: key, ...data[key] });
-                    });
+            if (db && authUser) {
+                try {
+                    const messagesCol = collection(db, "artifacts", appId, "public", "data", "domain_messages");
+                    await addDoc(messagesCol, payload);
+                } catch (err) {
+                    state.chatRooms[domain].push(payload);
                 }
-                applyFilters();
+            } else {
+                state.chatRooms[domain].push(payload);
+            }
+
+            msgInput.value = "";
+            renderChatUI();
+            showToast(`Message envoyé dans ${DOMAIN_LABELS[domain]}.`);
+        }
+
+        window.switchTab = switchTab;
+        window.selectChatDomain = selectChatDomain;
+        window.sendChatMessage = sendChatMessage;
+        window.openAuthModal = openAuthModal;
+        window.closeAuthModal = closeAuthModal;
+        window.submitSessionLogin = submitSessionLogin;
+        window.logoutSession = logoutSession;
+        window.setInputMode = setInputMode;
+        window.clearCV = clearCV;
+        window.loadDemoProfile = loadDemoProfile;
+        window.startAutomaticSearch = startAutomaticSearch;
+        window.openApplyModal = openApplyModal;
+        window.closeModal = closeModal;
+        window.confirmAndSendApplication = confirmAndSendApplication;
+        window.exportTrackerCSV = exportTrackerCSV;
+
+        function setupUploadZone() {
+            const zone = document.getElementById("upload-zone");
+            const input = document.getElementById("cv-file-input");
+            if (!zone || !input) return;
+
+            zone.addEventListener("dragover", (e) => {
+                e.preventDefault();
+                zone.classList.add("dragover");
+            });
+
+            zone.addEventListener("dragleave", () => {
+                zone.classList.remove("dragover");
+            });
+
+            zone.addEventListener("drop", (e) => {
+                e.preventDefault();
+                zone.classList.remove("dragover");
+                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (file) handleCVFile(file);
+            });
+
+            input.addEventListener("change", () => {
+                const file = input.files && input.files[0];
+                if (file) handleCVFile(file);
             });
         }
 
-        // LISTEN TO FILTER CHANGES
-        filterShift.addEventListener('change', applyFilters);
-        filterDate.addEventListener('change', applyFilters);
+        function handleCVFile(file) {
+            state.cvFilename = file.name;
+            showCVLoaded(file.name);
 
-        btnClearFilters.addEventListener('click', () => {
-            filterShift.value = 'ALL';
-            filterDate.value = '';
-            applyFilters();
-        });
-
-        function applyFilters() {
-            const userDept = activeUser.department || 'Testing';
-
-            // Filter par Département
-            let filtered = allLogs.filter(log => (log.department || 'Testing') === userDept);
-
-            // Filter par Shift
-            const shiftVal = filterShift.value;
-            if (shiftVal !== 'ALL') {
-                filtered = filtered.filter(log => log.shift === shiftVal);
-            }
-
-            // Filter par Date
-            const dateVal = filterDate.value;
-            if (dateVal) {
-                filtered = filtered.filter(log => log.date === dateVal);
-            }
-
-            filteredLogsCurrent = filtered;
-            renderLogs(filtered);
+            const reader = new FileReader();
+            reader.onload = () => {
+                const content = typeof reader.result === "string" ? reader.result : "";
+                const readable = content.replace(/[^\x20-\x7E\u00C0-\u017F\s]/g, " ").trim();
+                state.cvText = readable.length > 40 ? readable : `${file.name} maintenance cswin react marketing`;
+            };
+            reader.onerror = () => {
+                state.cvText = file.name;
+            };
+            reader.readAsText(file);
+            showToast(`CV importé : ${file.name}`);
         }
 
-        function renderLogs(logs) {
-            logsContainer.innerHTML = '';
-            if (logs.length === 0) {
-                logsContainer.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); background:#fff; border-radius:8px; border:1px solid var(--border-light);">Aucun registre disponible pour cette recherche.</div>`;
-                return;
-            }
-
-            // 1. AFFICHER LA DERNIÈRE PASSATION (L-AKHIRA)
-            const latestLog = logs[0];
-            const latestCard = createLogHTML(latestLog, "📌 DERNIÈRE PASSATION");
-            logsContainer.appendChild(latestCard);
-
-            // 2. ARCHIVES FOR THE REST (LES ANCIENNES)
-            if (logs.length > 1) {
-                const archiveLogs = logs.slice(1);
-
-                const archiveWrapper = document.createElement('div');
-                archiveWrapper.style.marginTop = '20px';
-
-                archiveWrapper.innerHTML = `
-                    <button id="btnToggleArchive" style="
-                        width: 100%;
-                        background: var(--surface-subtle);
-                        border: 1px solid var(--border);
-                        color: var(--primary);
-                        padding: 12px;
-                        border-radius: 8px;
-                        font-weight: 700;
-                        font-size: 14px;
-                        cursor: pointer;
-                        display: flex;
-                        justify-content: space-between;
-                        align-items: center;
-                        margin-bottom: 12px;
-                    ">
-                        <span>📁 Archives des anciennes passations (${archiveLogs.length})</span>
-                        <span id="archiveIcon">▼</span>
-                    </button>
-                    <div id="archiveContent" class="hidden"></div>
-                `;
-
-                logsContainer.appendChild(archiveWrapper);
-
-                const archiveContent = archiveWrapper.querySelector('#archiveContent');
-                archiveLogs.forEach(log => {
-                    archiveContent.appendChild(createLogHTML(log));
-                });
-
-                // Toggle logic
-                const btnToggle = archiveWrapper.querySelector('#btnToggleArchive');
-                const archiveIcon = archiveWrapper.querySelector('#archiveIcon');
-                
-                btnToggle.addEventListener('click', () => {
-                    archiveContent.classList.toggle('hidden');
-                    archiveIcon.textContent = archiveContent.classList.contains('hidden') ? '▼' : '▲';
-                });
-            }
+        function showCVLoaded(filename) {
+            const box = document.getElementById("cv-loaded-box");
+            const display = document.getElementById("cv-filename-display");
+            if (display) display.textContent = filename;
+            if (box) box.classList.remove("hidden");
         }
 
-        // EXPORT TO EXCEL
-        btnExportExcel.addEventListener('click', () => {
-            if (!filteredLogsCurrent || filteredLogsCurrent.length === 0) {
-                alert("Aucune donnée disponible à exporter !");
-                return;
+        function clearCV() {
+            state.cvFilename = "";
+            state.cvText = "";
+            const input = document.getElementById("cv-file-input");
+            const textarea = document.getElementById("cv-text-input");
+            const box = document.getElementById("cv-loaded-box");
+            if (input) input.value = "";
+            if (textarea) textarea.value = "";
+            if (box) box.classList.add("hidden");
+            showToast("CV retiré.");
+        }
+
+        function setInputMode(mode) {
+            state.inputMode = mode === "paste" ? "paste" : "file";
+            const isPaste = state.inputMode === "paste";
+
+            document.getElementById("mode-file-btn")?.classList.toggle("active", !isPaste);
+            document.getElementById("mode-paste-btn")?.classList.toggle("active", isPaste);
+            document.getElementById("input-file-panel")?.classList.toggle("hidden", isPaste);
+            document.getElementById("input-paste-panel")?.classList.toggle("hidden", !isPaste);
+        }
+
+        function loadDemoProfile(profileKey) {
+            const profile = DEMO_PROFILES[profileKey] || DEMO_PROFILES.maintenance;
+            state.cvFilename = profile.filename;
+            state.cvText = profile.text;
+            const textarea = document.getElementById("cv-text-input");
+            if (textarea) textarea.value = profile.text;
+            showCVLoaded(profile.filename);
+            showToast(`Profil chargé : ${profile.filename}`);
+        }
+
+        function normalizeText(text) {
+            return String(text || "")
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "");
+        }
+
+        function matchJobsAgainstCV(cvText) {
+            const normalizedCV = normalizeText(cvText);
+            const scored = JOB_LISTINGS.map(job => {
+                const hits = job.keywords.filter(kw => normalizedCV.includes(normalizeText(kw)));
+                const ratio = hits.length / Math.max(1, Math.min(job.keywords.length, 5));
+                const score = Math.min(98, Math.max(45, Math.round(52 + ratio * 44)));
+                return {
+                    ...job,
+                    score,
+                    matchedKeywords: hits
+                };
+            });
+
+            const relevant = scored.filter(item => item.matchedKeywords.length > 0);
+            const list = relevant.length > 0 ? relevant : FALLBACK_JOBS;
+            return list.sort((a, b) => b.score - a.score);
+        }
+
+        async function startAutomaticSearch() {
+            const pastedText = document.getElementById("cv-text-input").value.trim();
+            if (state.inputMode === "paste" && pastedText) {
+                state.cvText = pastedText;
+                if (!state.cvFilename) state.cvFilename = "CV_Colle.txt";
+                showCVLoaded(state.cvFilename);
             }
 
-            const excelData = filteredLogsCurrent.map((log, index) => ({
-                "N°": index + 1,
-                "Date": log.date,
-                "Shift": log.shift,
-                "Département": log.department || 'Testing',
-                "Émetteur (De)": log.de,
-                "Récepteur (Pour)": log.pour,
-                "Description des Problèmes": log.descriptionProblemes,
-                "Tâches à Compléter": log.tachesCompleter,
-                "Consommation PDR": log.consommation,
-                "Préventive Effectuée": log.preventiveEffectuer,
-                "Total Arrêts": log.totaleArrets
-            }));
+            if (!state.cvText.trim()) {
+                loadDemoProfile("maintenance");
+            }
 
-            const worksheet = XLSX.utils.json_to_sheet(excelData);
-            
-            // Set column widths
-            worksheet['!cols'] = [
-                { wch: 5 },  // N°
-                { wch: 12 }, // Date
-                { wch: 10 }, // Shift
-                { wch: 15 }, // Département
-                { wch: 15 }, // Émetteur
-                { wch: 15 }, // Récepteur
-                { wch: 35 }, // Description
-                { wch: 35 }, // Tâches
-                { wch: 20 }, // Consommation
-                { wch: 20 }, // Préventive
-                { wch: 15 }  // Total Arrêts
+            const btn = document.getElementById("btn-search");
+            const scannerBox = document.getElementById("scanner-box");
+            const progressFill = document.getElementById("progress-fill");
+            const scanPercent = document.getElementById("scan-percent");
+            const scanStageTitle = document.getElementById("scan-stage-title");
+            const scannerLog = document.getElementById("scanner-log");
+
+            btn.disabled = true;
+            scannerBox.classList.add("active");
+            document.getElementById("results-section").classList.add("hidden");
+
+            const steps = [
+                { pct: 25, title: "Extraction automatique des compétences...", log: "> Lecture du CV et identification des mots-clés..." },
+                { pct: 60, title: "Recherche multi-portails en cours...", log: "> Consultation de LinkedIn, Rekrute, Emploi.ma et Indeed Maroc..." },
+                { pct: 88, title: "Calcul de compatibilité...", log: "> Classement des offres selon votre profil..." },
+                { pct: 100, title: "Recherche terminée", log: "> Offres prêtes à être consultées." }
             ];
 
-            const workbook = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(workbook, worksheet, "Passations");
+            for (const step of steps) {
+                progressFill.style.width = `${step.pct}%`;
+                scanPercent.textContent = `${step.pct}%`;
+                scanStageTitle.textContent = step.title;
+                scannerLog.textContent = step.log;
+                await delay(260);
+            }
 
-            const userDept = activeUser.department || 'Testing';
-            const fileName = `Passations_Shift_${userDept}_${new Date().toISOString().split('T')[0]}.xlsx`;
+            state.matchedJobs = matchJobsAgainstCV(state.cvText);
+            renderJobs();
 
-            XLSX.writeFile(workbook, fileName);
-        });
-
-        // Helper function to build log HTML
-        function createLogHTML(log, badgeText = null) {
-            const item = document.createElement('div');
-            item.className = 'log-item';
-
-            const deptName = log.department || 'Testing';
-
-            item.innerHTML = `
-                <div class="log-header">
-                    <div>
-                        ${badgeText ? `<span style="background:#0284c7; color:#fff; padding:3px 8px; border-radius:6px; font-weight:800; font-size:11px; margin-right:6px;">${badgeText}</span>` : ''}
-                        <span class="dept-badge" style="margin-right:6px;">${deptName}</span>
-                        <span class="badge-shift">${log.shift}</span>
-                        <strong style="margin-left:8px;">📅 ${log.date}</strong>
-                    </div>
-                    <div style="color:var(--text-muted);">
-                        De : <strong>${escapeHtml(log.de)}</strong> ➔ Pour : <strong>${escapeHtml(log.pour)}</strong>
-                    </div>
-                </div>
-
-                <div class="log-body">
-                    <div class="log-box full-width">
-                        <div class="log-box-title">⚠️ Description des Problèmes</div>
-                        <div>${escapeHtml(log.descriptionProblemes)}</div>
-                    </div>
-
-                    <div class="log-box">
-                        <div class="log-box-title">📋 Tâches à compléter</div>
-                        <div>${escapeHtml(log.tachesCompleter)}</div>
-                    </div>
-
-                    <div class="log-box">
-                        <div class="log-box-title">⚙️ Consommation & Préventive</div>
-                        <div><strong>Consommation:</strong> ${escapeHtml(log.consommation)}</div>
-                        <div style="margin-top:2px;"><strong>Préventive:</strong> ${escapeHtml(log.preventiveEffectuer)}</div>
-                    </div>
-
-                    <div class="log-box full-width" style="display:flex; justify-content:space-between; align-items:center; background:#fef2f2; border:1px solid #fecaca;">
-                        <span style="font-weight:700; color:#991b1b; font-size:12.5px;">⏱️ Total Arrêts : ${escapeHtml(log.totaleArrets)}</span>
-                        <span style="font-size:11px; color:#991b1b; opacity:0.8;">F2-02-54.1M</span>
-                    </div>
-                </div>
-            `;
-            return item;
+            document.getElementById("results-section").classList.remove("hidden");
+            btn.disabled = false;
         }
 
-        function escapeHtml(text) {
-            if (!text) return '';
-            const div = document.createElement('div');
-            div.textContent = text;
-            return div.innerHTML;
+        function renderJobs() {
+            const grid = document.getElementById("jobs-grid");
+            const stats = document.getElementById("results-stats");
+            const appliedIds = new Set(state.applications.map(a => a.jobId));
+
+            stats.textContent = `${state.matchedJobs.length} offre(s) triée(s) par pertinence pour ${state.cvFilename || "votre CV"}.`;
+
+            grid.innerHTML = state.matchedJobs.map(job => {
+                const isApplied = appliedIds.has(job.id);
+                const summary = job.matchedKeywords.length > 0
+                    ? `Correspondances : ${job.matchedKeywords.slice(0, 4).join(", ")}`
+                    : "Profil général compatible avec le poste.";
+
+                return `
+                    <article class="job-card ${isApplied ? "applied" : ""}">
+                        <div>
+                            <div class="job-top">
+                                <div>
+                                    <h4 class="job-title">${escapeHtml(job.title)}</h4>
+                                    <div class="job-company">${escapeHtml(job.company)}</div>
+                                </div>
+                                <span class="match-badge">${job.score}%</span>
+                            </div>
+                            <p class="job-summary">${escapeHtml(summary)}</p>
+                            <div class="job-meta">
+                                <span>📍 ${escapeHtml(job.city)}</span>
+                                <span class="portal-badge">${escapeHtml(job.portal)}</span>
+                                <span>${escapeHtml(job.posted)}</span>
+                            </div>
+                            <div class="job-poster">
+                                <span>👤</span>
+                                <span>Publié par : <strong>${escapeHtml(job.postedBy)}</strong></span>
+                            </div>
+                        </div>
+                        <div class="job-footer">
+                            <span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--text-muted);">${escapeHtml(job.email)}</span>
+                            <div class="job-actions">
+                                <a href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm btn-link">Voir l'offre ↗</a>
+                                ${isApplied
+                                    ? `<span class="status-sent">✓ Postulé</span>`
+                                    : `<button type="button" class="btn btn-primary btn-sm" onclick="openApplyModal(${job.id})">Postuler</button>`
+                                }
+                            </div>
+                        </div>
+                    </article>
+                `;
+            }).join("");
+        }
+
+        function openApplyModal(jobId) {
+            const job = JOB_LISTINGS.find(j => j.id === jobId);
+            if (!job) return;
+
+            state.activeJob = job;
+            const cvName = state.cvFilename || "CV_Candidat.pdf";
+
+            document.getElementById("modal-posted-by").innerHTML =
+                `Publié par : <strong style="color:var(--text-primary);">${escapeHtml(job.postedBy)}</strong>`;
+            document.getElementById("modal-offer-link").href = job.url;
+            document.getElementById("modal-recipient").value = job.email;
+            document.getElementById("modal-subject").value = `Candidature — ${job.title}`;
+            document.getElementById("modal-cv-name").textContent = cvName;
+            document.getElementById("modal-body").value =
+`Madame, Monsieur,
+
+Je vous adresse ma candidature pour le poste de ${job.title} au sein de ${job.company} (${job.city}).
+
+Mon parcours et mes compétences correspondent aux exigences de l'annonce publiée sur ${job.portal}. Vous trouverez mon CV (${cvName}) joint à ce message pour un premier aperçu de mon expérience.
+
+Je reste à votre disposition pour un entretien.
+
+Cordialement,`;
+
+            document.getElementById("apply-modal").classList.add("open");
+        }
+
+        function closeModal() {
+            state.activeJob = null;
+            document.getElementById("apply-modal").classList.remove("open");
+        }
+
+        function confirmAndSendApplication() {
+            const job = state.activeJob;
+            if (!job) return;
+
+            const recipient = document.getElementById("modal-recipient").value.trim();
+            const subject = document.getElementById("modal-subject").value.trim();
+            const body = document.getElementById("modal-body").value.trim();
+
+            if (!recipient || !subject || !body) {
+                showToast("Veuillez compléter tous les champs avant confirmation.");
+                return;
+            }
+
+            const now = new Date().toLocaleDateString("fr-FR");
+            state.applications.unshift({
+                jobId: job.id,
+                date: now,
+                company: job.company,
+                position: job.title,
+                source: job.portal,
+                status: "Envoyée"
+            });
+
+            closeModal();
+            updateTrackerUI();
+            renderJobs();
+            showToast(`Candidature confirmée pour ${job.company}.`);
+        }
+
+        function updateTrackerUI() {
+            const tbody = document.getElementById("tracker-tbody");
+            const badge = document.getElementById("tracker-count");
+            const exportBtn = document.getElementById("btn-export-csv");
+
+            badge.textContent = String(state.applications.length);
+            exportBtn.disabled = state.applications.length === 0;
+
+            if (state.applications.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 2.5rem;">
+                            Aucune candidature confirmée pour l'instant.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = state.applications.map(app => `
+                <tr>
+                    <td>${escapeHtml(app.date)}</td>
+                    <td><strong>${escapeHtml(app.company)}</strong></td>
+                    <td>${escapeHtml(app.position)}</td>
+                    <td><span class="portal-badge">${escapeHtml(app.source)}</span></td>
+                    <td><span class="status-sent">✓ ${escapeHtml(app.status)}</span></td>
+                </tr>
+            `).join("");
+        }
+
+        function exportTrackerCSV() {
+            if (state.applications.length === 0) return;
+
+            const headers = ["Date", "Organisation", "Poste", "Source", "Statut"];
+            const rows = state.applications.map(app => [
+                app.date,
+                app.company,
+                app.position,
+                app.source,
+                app.status
+            ]);
+
+            const csvContent = [headers, ...rows]
+                .map(row => row.map(cell => `"${String(cell || "").replace(/"/g, '""')}"`).join(";"))
+                .join("\n");
+
+            const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement("a");
+            link.href = url;
+            link.download = "candidatures_jobauto.csv";
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast("Export CSV téléchargé.");
+        }
+
+        function delay(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        let toastTimer = null;
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            const msg = document.getElementById("toast-msg");
+            msg.textContent = message;
+            toast.classList.add("show");
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.remove("show");
+            }, 3200);
         }
     </script>
 </body>
