@@ -4,8 +4,8 @@
     "promoKicker": "ÉDITION SPORT • MAROC",
     "promoBig": "1 + 1 = 3",
     "promoText": "Achetez 2 articles sport, recevez le 3e offert sur une sélection. Paiement à la livraison partout au Maroc.",
-    "whatsapp": "212600000000",
-    "sheetUrl": "https://script.google.com/macros/s/AKfycbwpG7BIXmYo0UNy6d5tusejO4EUmGFo8LOK3lIT4f5vaeK39ahvi1N7v2dTBSblJFcw5Q/exec"
+    "whatsapp": "212625363184",
+    "sheetUrl": ""
   },
   "products": [
     {
@@ -13,30 +13,39 @@
       "title": "Ziad Sport Chrono Boîte",
       "category": "Montres",
       "badge": "-45%",
-      "price": 180,
+      "price": 150,
       "oldPrice": 330,
       "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80",
-      "colors": ["#111111", "#c6972c"]
+      "colors": [
+        "#111111",
+        "#c6972c"
+      ]
     },
     {
       "id": "p2",
       "title": "Ziad Pulse Silicone Sport",
       "category": "Best Seller",
       "badge": "-40%",
-      "price": 220,
+      "price": 170,
       "oldPrice": 370,
       "image": "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=700&q=80",
-      "colors": ["#111111", "#9ca3af"]
+      "colors": [
+        "#111111",
+        "#9ca3af"
+      ]
     },
     {
       "id": "p3",
       "title": "Ziad Apex Carrée Sport",
       "category": "Coffrets",
       "badge": "-42%",
-      "price": 200,
+      "price": 250,
       "oldPrice": 350,
       "image": "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=700&q=80",
-      "colors": ["#374151", "#e5e7eb"]
+      "colors": [
+        "#374151",
+        "#e5e7eb"
+      ]
     },
     {
       "id": "p4",
@@ -46,7 +55,10 @@
       "price": 170,
       "oldPrice": 320,
       "image": "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=700&q=80",
-      "colors": ["#111111", "#78350f"]
+      "colors": [
+        "#111111",
+        "#78350f"
+      ]
     }
   ]
 }
