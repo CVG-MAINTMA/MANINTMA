@@ -7,22 +7,13 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0f131a;
-      --panel: #161c26;
-      --panel-2: #1d2533;
-      --ink: #f3f6fb;
-      --muted: #9aa6b8;
-      --gold: #d4a437;
-      --border: #2a3446;
-      --ok: #22c55e;
-      --warn: #f59e0b;
-      --info: #38bdf8;
-      --bad: #ef4444;
+      --bg: #0f131a; --panel: #161c26; --panel-2: #1d2533; --ink: #f3f6fb;
+      --muted: #9aa6b8; --gold: #d4a437; --border: #2a3446;
+      --ok: #22c55e; --warn: #f59e0b; --info: #38bdf8; --bad: #ef4444;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); padding: 20px; }
     .wrap { max-width: 1320px; margin: 0 auto; }
-
     header {
       display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
       background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; margin-bottom: 18px;
@@ -36,26 +27,22 @@
     }
     button:hover, .btn:hover { border-color: var(--gold); }
     .btn-gold { background: var(--gold); color: #111; border-color: var(--gold); }
-
     .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 18px; }
     .kpi { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .kpi small { color: var(--muted); font-size: 0.78rem; display: block; margin-bottom: 6px; }
     .kpi strong { font-size: 1.45rem; font-weight: 800; }
     .kpi .gold { color: var(--gold); }
-
     .charts { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; margin-bottom: 18px; }
     .card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 16px; }
     .card h2 { font-size: 0.96rem; margin-bottom: 12px; color: #e2e8f0; }
     .bar-row { display: grid; grid-template-columns: 110px 1fr 56px; gap: 10px; align-items: center; margin-bottom: 9px; font-size: 0.83rem; }
     .bar-track { height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
     .bar-fill { height: 100%; background: linear-gradient(90deg, #b98921, #f0cf7a); border-radius: 999px; }
-
     .filters { display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 10px; margin-bottom: 14px; }
     input, select {
       background: var(--panel-2); color: var(--ink); border: 1px solid var(--border);
       padding: 10px 12px; border-radius: 9px; font-size: 0.88rem; outline: none;
     }
-
     .table-wrap { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 980px; }
     th, td { padding: 11px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
@@ -69,13 +56,10 @@
     .note-inp { width: 150px; padding: 6px 8px; font-size: 0.8rem; }
     .mini-btns { display: flex; gap: 5px; }
     .mini-btns a, .mini-btns button { padding: 5px 8px; font-size: 0.76rem; }
-
     .sync-box {
-      display: none; margin-bottom: 14px; background: var(--panel); border: 1px solid var(--border);
+      display: flex; margin-bottom: 14px; background: var(--panel); border: 1px solid var(--border);
       border-radius: 12px; padding: 12px 16px; gap: 10px; align-items: center; flex-wrap: wrap;
     }
-    .sync-box.open { display: flex; }
-
     @media (max-width: 900px) { .charts, .filters { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -89,17 +73,16 @@
       <div class="actions">
         <a class="btn" href="index.html" target="_blank">Page client</a>
         <a class="btn" href="admin.html" target="_blank">Admin catalogue</a>
-        <button onclick="toggleSync()">Sync Google Sheet</button>
-        <button class="btn-gold" onclick="exportCSV()">Export CSV</button>
+        <button class="btn-gold" onclick="pullFromSheet()">Actualiser Sheet</button>
+        <button onclick="exportCSV()">Export CSV</button>
         <button onclick="addDemoOrder()">+ Commande test</button>
       </div>
     </header>
 
     <div class="sync-box" id="syncBox">
-      <input id="sheetGetUrl" style="flex:1;min-width:260px;" placeholder="Collez l'URL Apps Script Web App (/exec)..." />
-      <button class="btn-gold" onclick="pullFromSheet()">Importer depuis Sheet</button>
-      <button onclick="pushAllToSheet()">Envoyer les commandes vers Sheet</button>
-      <span id="syncStatus" style="font-size:0.82rem;color:var(--muted)"></span>
+      <input id="sheetGetUrl" style="flex:1;min-width:260px;" placeholder="URL Apps Script Web App (/exec)..." />
+      <button onclick="pushAllToSheet()">Envoyer locales vers Sheet</button>
+      <span id="syncStatus" style="font-size:0.82rem;color:var(--muted)">Prêt</span>
     </div>
 
     <section class="kpis">
@@ -112,14 +95,8 @@
     </section>
 
     <section class="charts">
-      <div class="card">
-        <h2>Top Modèles Commandés</h2>
-        <div id="chartModels"></div>
-      </div>
-      <div class="card">
-        <h2>Top Villes (COD)</h2>
-        <div id="chartCities"></div>
-      </div>
+      <div class="card"><h2>Top Modèles Commandés</h2><div id="chartModels"></div></div>
+      <div class="card"><h2>Top Villes (COD)</h2><div id="chartCities"></div></div>
     </section>
 
     <section class="filters">
@@ -132,9 +109,7 @@
         <option value="Livrée">Livrée</option>
         <option value="Annulée">Annulée</option>
       </select>
-      <select id="cityFilter" onchange="render()">
-        <option value="ALL">Toutes les villes</option>
-      </select>
+      <select id="cityFilter" onchange="render()"><option value="ALL">Toutes les villes</option></select>
       <button onclick="resetFilters()">Réinitialiser</button>
     </section>
 
@@ -142,15 +117,8 @@
       <table>
         <thead>
           <tr>
-            <th>#ID</th>
-            <th>Date</th>
-            <th>Client</th>
-            <th>Téléphone</th>
-            <th>Ville</th>
-            <th>Articles / Total</th>
-            <th>Statut</th>
-            <th>Note interne</th>
-            <th>Actions</th>
+            <th>#ID</th><th>Date</th><th>Client</th><th>Téléphone</th><th>Ville</th>
+            <th>Articles / Total</th><th>Statut</th><th>Note interne</th><th>Actions</th>
           </tr>
         </thead>
         <tbody id="ordersBody"></tbody>
@@ -161,7 +129,7 @@
   <script>
     const ORDERS_KEY = "ZIADWATCHES_ORDERS_V1";
     const DATA_KEY = "ZIADWATCHES_DATA_V1";
-    const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbwpG7BIXmYo0UNy6d5tusejO4EUmGFo8LOK3lIT4f5vaeK39ahvi1N7v2dTBSblJFcw5Q/exec";
+    const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbyC_baIfnFNx3Tv6uMtgd2KGVhaiE9oY0-iHC7gKxhbk68BTlrmRV_Dnu0e9V1VqY-rGQ/exec";
 
     function loadOrders() {
       try {
@@ -169,7 +137,6 @@
         return Array.isArray(list) ? list : [];
       } catch { return []; }
     }
-
     let orders = loadOrders();
 
     function saveOrders() {
@@ -177,9 +144,16 @@
       render();
     }
 
-    function getSheetUrl() {
+    async function resolveSheetUrl() {
       const inp = document.getElementById("sheetGetUrl").value.trim();
       if (inp) return inp;
+      try {
+        const res = await fetch("./catalog.json", { cache: "no-store" });
+        if (res.ok) {
+          const j = await res.json();
+          if (j.settings && j.settings.sheetUrl) return j.settings.sheetUrl;
+        }
+      } catch {}
       try {
         const d = JSON.parse(localStorage.getItem(DATA_KEY) || "{}");
         if (d.settings && d.settings.sheetUrl) return d.settings.sheetUrl;
@@ -194,64 +168,52 @@
       return all.length ? Number(all[all.length - 1][1]) : 0;
     }
 
-    function toggleSync() {
-      const box = document.getElementById("syncBox");
-      box.classList.toggle("open");
-      if (!document.getElementById("sheetGetUrl").value) {
-        document.getElementById("sheetGetUrl").value = getSheetUrl();
-      }
-    }
-
     async function postOrderToSheet(order) {
-      const url = getSheetUrl();
-      if (!url) return;
-      await fetch(url, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          model: order.summary,
-          name: order.name,
-          phone: order.phone,
-          city: order.city
-        })
+      const url = await resolveSheetUrl();
+      if (!url) return false;
+      const body = new URLSearchParams({
+        model: order.summary,
+        name: order.name,
+        phone: order.phone,
+        city: order.city
       });
+      await fetch(url, { method: "POST", mode: "no-cors", body });
+      return true;
     }
 
     async function pushAllToSheet() {
       const st = document.getElementById("syncStatus");
-      if (!orders.length) { st.textContent = "Aucune commande à envoyer."; return; }
+      if (!orders.length) { st.textContent = "Aucune commande locale."; return; }
       st.textContent = "Envoi vers Google Sheet...";
-      for (const o of orders) {
-        await postOrderToSheet(o);
-      }
-      st.textContent = `${orders.length} commande(s) envoyée(s) vers Sheet ✓`;
+      for (const o of orders) await postOrderToSheet(o);
+      st.textContent = `${orders.length} commande(s) envoyée(s) ✓`;
     }
 
     async function pullFromSheet() {
-      const url = getSheetUrl();
+      const url = await resolveSheetUrl();
+      document.getElementById("sheetGetUrl").value = url;
       const st = document.getElementById("syncStatus");
-      if (!url) return;
-      st.textContent = "Chargement...";
+      st.textContent = "Lecture Google Sheet...";
       try {
-        const res = await fetch(url);
+        const res = await fetch(url, { cache: "no-store" });
         const rows = await res.json();
         if (!Array.isArray(rows)) throw new Error("Format invalide");
-        const existingKeys = new Set(orders.map(o => `${o.phone}|${o.date}`));
+        const existing = new Set(orders.map(o => `${o.phone}|${o.date}|${o.summary}`));
         let added = 0;
         rows.forEach((r, idx) => {
           const phone = String(r.phone || r.Téléphone || "").replace(/^'/, "");
           const date = String(r.date || r.Date || "");
-          const key = `${phone}|${date}`;
-          if (!existingKeys.has(key)) {
+          const summary = String(r.model || r.Modèle || "");
+          const key = `${phone}|${date}|${summary}`;
+          if (!existing.has(key) && (phone || summary)) {
             orders.unshift({
               id: "SH-" + (1000 + idx + Math.floor(Math.random() * 900)),
               date: date || new Date().toLocaleString("fr-MA"),
-              name: r.name || r.Nom || "Client",
+              name: String(r.name || r.Nom || "Client"),
               phone,
-              city: r.city || r.Ville || "Maroc",
-              summary: r.model || r.Modèle || "",
-              amount: extractAmount(r.model || r.Modèle || ""),
+              city: String(r.city || r.Ville || "Maroc"),
+              summary,
+              amount: extractAmount(summary),
               status: "En attente",
               note: ""
             });
@@ -259,17 +221,16 @@
           }
         });
         saveOrders();
-        st.textContent = `${added} nouvelle(s) commande(s) importée(s) ✓`;
-      } catch {
-        st.textContent = "Vérifie doGet() + déploiement New version dans Apps Script.";
+        st.textContent = `Synchronisé (${added} nouvelle(s)) ✓`;
+      } catch (err) {
+        st.textContent = `Erreur GET Sheet: ${err.message}`;
       }
     }
 
     async function addDemoOrder() {
-      const cities = ["Tanger", "Casablanca", "Rabat", "Marrakech", "Salé"];
-      const models = ["1x Ziad Sport Chrono (180 DH) — Total: 180 DH", "2x Ziad Pulse Silicone (220 DH) — Total: 440 DH"];
+      const cities = ["Tanger", "Casablanca", "Rabat", "Marrakech"];
       const city = cities[Math.floor(Math.random() * cities.length)];
-      const summary = models[Math.floor(Math.random() * models.length)];
+      const summary = "1x Ziad Sport Chrono Boîte (180 DH) — Total: 180 DH";
       const order = {
         id: "ZW-" + Math.floor(1000 + Math.random() * 9000),
         date: new Date().toLocaleString("fr-MA"),
@@ -277,46 +238,34 @@
         phone: "06" + Math.floor(10000000 + Math.random() * 89999999),
         city,
         summary,
-        amount: extractAmount(summary),
+        amount: 180,
         status: "En attente",
         note: ""
       };
       orders.unshift(order);
       saveOrders();
       await postOrderToSheet(order);
-      document.getElementById("syncBox").classList.add("open");
-      document.getElementById("syncStatus").textContent = `Commande test ${order.id} envoyée vers Sheet ✓`;
+      document.getElementById("syncStatus").textContent = `Test ${order.id} envoyé vers Sheet ✓`;
     }
 
     function updateStatus(id, status) {
       const o = orders.find(x => x.id === id);
       if (o) { o.status = status; saveOrders(); }
     }
-
     function updateNote(id, note) {
       const o = orders.find(x => x.id === id);
       if (o) { o.note = note; localStorage.setItem(ORDERS_KEY, JSON.stringify(orders)); }
     }
-
     function deleteOrder(id) {
       if (!confirm("Supprimer cette commande ?")) return;
       orders = orders.filter(x => x.id !== id);
       saveOrders();
     }
-
-    function resetFilters() {
-      qInput.value = "";
-      statusFilter.value = "ALL";
-      cityFilter.value = "ALL";
-      render();
-    }
+    function resetFilters() { qInput.value = ""; statusFilter.value = "ALL"; cityFilter.value = "ALL"; render(); }
 
     function renderBars(targetId, entries) {
       const el = document.getElementById(targetId);
-      if (!entries.length) {
-        el.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">Aucune donnée pour le moment.</div>`;
-        return;
-      }
+      if (!entries.length) { el.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">Aucune donnée.</div>`; return; }
       const max = Math.max(...entries.map(e => e[1]), 1);
       el.innerHTML = entries.slice(0, 5).map(([label, val]) => `
         <div class="bar-row">
@@ -333,25 +282,22 @@
       const pending = orders.filter(o => o.status === "En attente").length;
       const active = orders.filter(o => o.status === "Confirmée" || o.status === "En livraison").length;
       const delivered = orders.filter(o => o.status === "Livrée").length;
-      const rate = total ? Math.round((delivered / total) * 100) : 0;
-
       kpiCount.textContent = total;
       kpiRevenue.textContent = `${revenue} DH`;
       kpiPending.textContent = pending;
       kpiActive.textContent = active;
       kpiDelivered.textContent = delivered;
-      kpiRate.textContent = `${rate}%`;
+      kpiRate.textContent = `${total ? Math.round((delivered / total) * 100) : 0}%`;
 
       const cities = [...new Set(orders.map(o => o.city).filter(Boolean))];
       const curCity = cityFilter.value;
       cityFilter.innerHTML = `<option value="ALL">Toutes les villes</option>` + cities.map(c => `<option value="${c}">${c}</option>`).join("");
       cityFilter.value = cities.includes(curCity) ? curCity : "ALL";
 
-      const modelMap = {};
-      const cityMap = {};
+      const modelMap = {}, cityMap = {};
       orders.forEach(o => {
-        const key = (o.summary || "Modèle").split("—")[0].trim();
-        modelMap[key] = (modelMap[key] || 0) + 1;
+        const k = (o.summary || "Modèle").split("—")[0].trim();
+        modelMap[k] = (modelMap[k] || 0) + 1;
         const c = (o.city || "Autre").trim();
         cityMap[c] = (cityMap[c] || 0) + 1;
       });
@@ -359,16 +305,11 @@
       renderBars("chartCities", Object.entries(cityMap).sort((a, b) => b[1] - a[1]));
 
       const q = (qInput.value || "").trim().toLowerCase();
-      const st = statusFilter.value;
-      const cf = cityFilter.value;
-
+      const st = statusFilter.value, cf = cityFilter.value;
       const list = orders.filter(o => {
         if (st !== "ALL" && o.status !== st) return false;
         if (cf !== "ALL" && o.city !== cf) return false;
-        if (q) {
-          const hay = `${o.id} ${o.name} ${o.phone} ${o.city} ${o.summary}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
+        if (q && !`${o.id} ${o.name} ${o.phone} ${o.city} ${o.summary}`.toLowerCase().includes(q)) return false;
         return true;
       });
 
@@ -383,35 +324,30 @@
             <td><strong>${o.name}</strong></td>
             <td>${o.phone}</td>
             <td>${o.city}</td>
-            <td>
-              <div style="max-width:260px;">${o.summary}</div>
-              <small style="color:var(--gold);font-weight:700;">${amt} DH</small>
-            </td>
+            <td><div style="max-width:260px;">${o.summary}</div><small style="color:var(--gold);font-weight:700;">${amt} DH</small></td>
             <td>
               <select class="pill st-${o.status}" onchange="updateStatus('${o.id}', this.value)">
                 ${["En attente","Confirmée","En livraison","Livrée","Annulée"].map(s => `<option value="${s}" ${o.status===s?"selected":""}>${s}</option>`).join("")}
               </select>
             </td>
-            <td><input class="note-inp" value="${(o.note || "").replace(/"/g, "&quot;")}" placeholder="Note..." onchange="updateNote('${o.id}', this.value)" /></td>
+            <td><input class="note-inp" value="${(o.note || "").replace(/"/g, "&quot;")}" onchange="updateNote('${o.id}', this.value)" /></td>
             <td>
               <div class="mini-btns">
                 <a class="btn" href="tel:${cleanPhone}">Appel</a>
-                <a class="btn" target="_blank" href="https://wa.me/${waPhone}?text=${encodeURIComponent("Bonjour " + o.name + ", confirmation de votre commande ZiadWatches (" + o.id + ").")}">WA</a>
+                <a class="btn" target="_blank" href="https://wa.me/${waPhone}?text=${encodeURIComponent("Bonjour " + o.name + ", confirmation commande ZiadWatches (" + o.id + ").")}">WA</a>
                 <button onclick="deleteOrder('${o.id}')">✕</button>
               </div>
             </td>
-          </tr>
-        `;
-      }).join("") : `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:32px;">Aucune commande enregistrée pour le moment.</td></tr>`;
+          </tr>`;
+      }).join("") : `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:32px;">Aucune commande.</td></tr>`;
     }
 
     function exportCSV() {
       const headers = ["ID","Date","Nom","Telephone","Ville","Articles","Montant_DH","Statut","Note"];
       const lines = [headers.join(",")];
       orders.forEach(o => {
-        const vals = [o.id, o.date, o.name, o.phone, o.city, o.summary, o.amount || extractAmount(o.summary), o.status, o.note || ""]
-          .map(v => `"${String(v || "").replace(/"/g, '""')}"`);
-        lines.push(vals.join(","));
+        lines.push([o.id,o.date,o.name,o.phone,o.city,o.summary,o.amount||extractAmount(o.summary),o.status,o.note||""]
+          .map(v => `"${String(v||"").replace(/"/g,'""')}"`).join(","));
       });
       const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
@@ -420,7 +356,11 @@
       a.click();
     }
 
-    render();
+    (async () => {
+      document.getElementById("sheetGetUrl").value = await resolveSheetUrl();
+      render();
+      pullFromSheet();
+    })();
   </script>
 </body>
 </html>
