@@ -172,6 +172,7 @@
       const url = await resolveSheetUrl();
       if (!url) return false;
       const body = new URLSearchParams({
+        id: order.id,
         model: order.summary,
         name: order.name,
         phone: order.phone,
@@ -207,7 +208,7 @@
           const key = `${phone}|${date}|${summary}`;
           if (!existing.has(key) && (phone || summary)) {
             orders.unshift({
-              id: "SH-" + (1000 + idx + Math.floor(Math.random() * 900)),
+              id: String(r.id || r.ID || ("SH-" + (1000 + idx + Math.floor(Math.random() * 900)))),
               date: date || new Date().toLocaleString("fr-MA"),
               name: String(r.name || r.Nom || "Client"),
               phone,
@@ -355,6 +356,13 @@
       a.download = "ziadwatches_orders.csv";
       a.click();
     }
+
+    window.addEventListener("storage", (e) => {
+      if (e.key === ORDERS_KEY) {
+        orders = loadOrders();
+        render();
+      }
+    });
 
     (async () => {
       document.getElementById("sheetGetUrl").value = await resolveSheetUrl();
