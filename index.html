@@ -184,11 +184,11 @@
       <h2>Finaliser la commande</h2>
       <p>Enregistrement local + Google Sheet + WhatsApp.</p>
       <form id="orderForm" class="form-grid">
-        <textarea id="orderSummary" class="full" rows="2" placeholder="Votre sélection..." required></textarea>
+        <textarea id="orderSummary" class="full" rows="2" placeholder="Votre sélection (optionnel, ou ajoutez depuis le panier)..."></textarea>
         <input type="text" id="name" placeholder="Nom complet" required />
         <input type="tel" id="phone" placeholder="Téléphone (06...)" required />
         <input type="text" id="city" class="full" placeholder="Ville (Tanger, Casablanca, Rabat...)" required />
-        <button type="submit" class="btn-gold full">Confirmer ma commande (COD)</button>
+        <button type="submit" id="submitOrderBtn" class="btn-gold full">Confirmer ma commande (COD)</button>
       </form>
       <div class="status" id="statusMsg"></div>
     </section>
@@ -341,7 +341,7 @@
     function openCart() { renderCart(); overlay.classList.add("open"); cartDrawer.classList.add("open"); }
     function closeAll() { overlay.classList.remove("open"); cartDrawer.classList.remove("open"); quickModal.classList.remove("open"); }
     function syncOrderSummary() {
-      if (!cart.length) { orderSummary.value = ""; return; }
+      if (!cart.length) { return; }
       const t = cart.reduce((s,i)=>s+i.price*i.qty,0);
       orderSummary.value = cart.map(i=>`${i.qty}x ${i.title}${i.color?` [${i.color}]`:""} (${i.price} DH)`).join(" | ") + ` — Total: ${t} DH`;
     }
@@ -349,10 +349,28 @@
 
     orderForm.addEventListener("submit", async function (e) {
       e.preventDefault();
-      const summary = orderSummary.value.trim();
-      const nameVal = name.value.trim();
-      const phoneVal = phone.value.trim();
-      const cityVal = city.value.trim();
+      const form = e.currentTarget;
+      const btn = document.getElementById("submitOrderBtn");
+
+      let summary = (orderSummary.value || "").trim();
+      const nameVal = (name.value || "").trim();
+      const phoneVal = (phone.value || "").trim();
+      const cityVal = (city.value || "").trim();
+
+      if (!nameVal || !phoneVal || !cityVal) {
+        statusMsg.style.display = "block";
+        statusMsg.style.color = "#dc2626";
+        statusMsg.textContent = "Merci de remplir Nom, Téléphone et Ville.";
+        return;
+      }
+
+      if (!summary) {
+        summary = "Commande rapide (sans sélection panier) — Total: 0 DH";
+        orderSummary.value = summary;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Enregistrement en cours...";
 
       const m = summary.match(/Total:\s*(\d+)/i);
       const allDh = [...summary.matchAll(/(\d+)\s*DH/gi)];
@@ -370,7 +388,7 @@
         note: ""
       };
 
-      // 1. Sauvegarde locale immédiate (visible direct f orders.html sur le même domaine)
+      // 1. LocalStorage immédiat
       try {
         const existing = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
         const list = Array.isArray(existing) ? existing : [];
@@ -405,14 +423,18 @@
         ? `Commande ${newOrder.id} enregistrée (Local + Sheet) ✓`
         : `Commande ${newOrder.id} enregistrée en local ✓`;
 
+      const waNum = (ACTIVE_SETTINGS.whatsapp || "212600000000").replace(/\D/g, "");
       const msg = `Bonjour ZiadWatches, commande (${newOrder.id}):%0A- Articles: ${encodeURIComponent(summary)}%0A- Nom: ${encodeURIComponent(nameVal)}%0A- Tél: ${encodeURIComponent(phoneVal)}%0A- Ville: ${encodeURIComponent(cityVal)}`;
+
       cart = [];
       saveCart();
-      this.reset();
+      form.reset();
+      btn.disabled = false;
+      btn.textContent = "Confirmer ma commande (COD)";
 
       setTimeout(() => {
-        window.open(`https://wa.me/${ACTIVE_SETTINGS.whatsapp}?text=${msg}`, "_blank");
-      }, 400);
+        window.open(`https://wa.me/${waNum}?text=${msg}`, "_blank");
+      }, 350);
     });
 
     initStore();
