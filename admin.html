@@ -162,6 +162,7 @@
 
   <script>
     const STORAGE_KEY = "ZIADWATCHES_DATA_V1";
+    const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbyC_baIfnFNx3Tv6uMtgd2KGVhaiE9oY0-iHC7gKxhbk68BTlrmRV_Dnu0e9V1VqY-rGQ/exec";
 
     const DEFAULT_DATA = {
       settings: {
@@ -170,7 +171,7 @@
         promoBig: "1 + 1 = 3",
         promoText: "Achetez 2 articles sport, recevez le 3e offert sur une sélection. Paiement à la livraison partout au Maroc.",
         whatsapp: "212600000000",
-        sheetUrl: "https://script.google.com/macros/s/AKfycbyC_baIfnFNx3Tv6uMtgd2KGVhaiE9oY0-iHC7gKxhbk68BTlrmRV_Dnu0e9V1VqY-rGQ/exec"
+        sheetUrl: DEFAULT_SHEET_URL
       },
       products: [
         {
@@ -200,19 +201,24 @@
       ]
     };
 
+    function cloneDefault() { return JSON.parse(JSON.stringify(DEFAULT_DATA)); }
+
     function loadData() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
-        return structuredClone(DEFAULT_DATA);
+        const d = cloneDefault();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(d));
+        return d;
       }
       try {
         const parsed = JSON.parse(raw);
+        const settings = { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) };
+        if (!settings.sheetUrl) settings.sheetUrl = DEFAULT_SHEET_URL;
         return {
-          settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
-          products: Array.isArray(parsed.products) ? parsed.products : structuredClone(DEFAULT_DATA.products)
+          settings,
+          products: Array.isArray(parsed.products) ? parsed.products : cloneDefault().products
         };
-      } catch { return structuredClone(DEFAULT_DATA); }
+      } catch { return cloneDefault(); }
     }
 
     let state = loadData();
@@ -235,7 +241,7 @@
       promoBig.value = s.promoBig || "";
       promoText.value = s.promoText || "";
       whatsapp.value = s.whatsapp || "";
-      sheetUrl.value = s.sheetUrl || "";
+      sheetUrl.value = s.sheetUrl || DEFAULT_SHEET_URL;
     }
 
     function handleFileImage(e) {
@@ -303,7 +309,7 @@
         promoBig: promoBig.value.trim(),
         promoText: promoText.value.trim(),
         whatsapp: whatsapp.value.trim(),
-        sheetUrl: sheetUrl.value.trim()
+        sheetUrl: (sheetUrl.value || "").trim() || DEFAULT_SHEET_URL
       };
       saveState();
       showToast("setToast");
@@ -341,7 +347,9 @@
         try {
           const parsed = JSON.parse(reader.result);
           if (Array.isArray(parsed.products)) {
-            state = { settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) }, products: parsed.products };
+            const settings = { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) };
+            if (!settings.sheetUrl) settings.sheetUrl = DEFAULT_SHEET_URL;
+            state = { settings, products: parsed.products };
             saveState();
             fillSettings();
             alert("Catalogue importé ✓");
@@ -353,7 +361,7 @@
 
     function resetDefault() {
       if (!confirm("Revenir au catalogue par défaut ?")) return;
-      state = structuredClone(DEFAULT_DATA);
+      state = cloneDefault();
       saveState();
       fillSettings();
     }
