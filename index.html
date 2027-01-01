@@ -288,7 +288,7 @@
         settings: { ...FALLBACK_SETTINGS, ...(jsonData?.settings || {}), ...(localData?.settings || {}) },
         products: (localData?.products?.length ? localData.products : (jsonData?.products?.length ? jsonData.products : FALLBACK_PRODUCTS))
       };
-      if (!merged.settings.sheetUrl) merged.settings.sheetUrl = DEFAULT_SHEET_URL;
+      merged.settings.sheetUrl = DEFAULT_SHEET_URL; // dima nafs l lien
       merged.settings.whatsapp = DEFAULT_WHATSAPP;
       ACTIVE_SETTINGS = merged.settings;
       ALL_PRODUCTS = merged.products;
