@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZiadWatches — Admin Catalog</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f5f2; --card: #fff; --ink: #141414; --muted: #6b7280;
+      --gold: #c6972c; --border: #e5e2d8; --danger: #dc2626; --ok: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--ink); padding: 24px; }
+    .wrap { max-width: 1140px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      margin-bottom: 22px; background: var(--card); border: 1px solid var(--border); padding: 16px 20px; border-radius: 16px;
+    }
+    h1 { font-size: 1.25rem; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, .btn {
+      border: 1px solid var(--border); background: #fff; color: var(--ink);
+      padding: 9px 14px; border-radius: 10px; font-weight: 600; font-size: 0.85rem; cursor: pointer; text-decoration: none;
+    }
+    .btn-gold { background: linear-gradient(180deg, #e5be5c, #b98921); border-color: #b98921; color: #111; }
+    .btn-danger { border-color: #fecaca; color: var(--danger); background: #fef2f2; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1.2fr; gap: 20px; align-items: start; }
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px; margin-bottom: 18px; }
+    .panel h2 { font-size: 1rem; margin-bottom: 14px; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, select {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); font-size: 0.9rem; background: #fff;
+    }
+    .toast { display: none; margin-top: 10px; color: var(--ok); font-weight: 600; font-size: 0.85rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    td img { width: 48px; height: 48px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .row-btns { display: flex; gap: 6px; }
+    @media (max-width: 900px) { .grid-2 { grid-template-columns: 1fr; } .fields { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>ZiadWatches — Admin Interface</h1>
+        <small style="color:var(--muted)">Ajoute, modifie ou supprime les montres et les réglages du site client</small>
+      </div>
+      <div class="actions">
+        <a class="btn" href="index.html" target="_blank">Page client ↗</a>
+        <a class="btn" href="orders.html" target="_blank">Orders & Data ↗</a>
+        <button onclick="exportJSON()">Exporter JSON</button>
+        <label class="btn" style="margin:0">
+          Importer JSON <input type="file" accept=".json" hidden onchange="importJSON(event)">
+        </label>
+        <button class="btn-danger" onclick="resetDefault()">Reset défaut</button>
+      </div>
+    </header>
+
+    <div class="grid-2">
+      <div>
+        <section class="panel">
+          <h2 id="formTitle">Ajouter une montre</h2>
+          <form id="productForm" class="fields">
+            <input type="hidden" id="editId" />
+            <div class="full">
+              <label>Nom du modèle</label>
+              <input id="title" placeholder="Ex: Ziad Chrono Sport Noir" required />
+            </div>
+            <div>
+              <label>Catégorie</label>
+              <select id="category">
+                <option value="Montres">Montres</option>
+                <option value="Coffrets">Coffrets</option>
+                <option value="Best Seller">Best Seller</option>
+                <option value="Packs">Packs</option>
+              </select>
+            </div>
+            <div>
+              <label>Badge réduction</label>
+              <input id="badge" placeholder="-45%" value="-40%" />
+            </div>
+            <div>
+              <label>Prix actuel (DH)</label>
+              <input id="price" type="number" min="1" required placeholder="180" />
+            </div>
+            <div>
+              <label>Ancien prix (DH)</label>
+              <input id="oldPrice" type="number" min="0" placeholder="330" />
+            </div>
+            <div class="full">
+              <label>URL image (ou upload fichier local)</label>
+              <input id="image" placeholder="https://..." required />
+            </div>
+            <div class="full">
+              <label>Upload photo rapide (convertie en base64)</label>
+              <input type="file" accept="image/*" onchange="handleFileImage(event)" />
+            </div>
+            <div class="full">
+              <label>Couleurs (HEX séparés par virgule)</label>
+              <input id="colors" value="#111111, #c6972c" />
+            </div>
+            <div class="full" style="display:flex;gap:8px;margin-top:4px;">
+              <button type="submit" class="btn-gold" style="flex:1">Enregistrer la montre</button>
+              <button type="button" onclick="clearForm()">Annuler</button>
+            </div>
+          </form>
+          <div class="toast" id="prodToast">Enregistré ✓</div>
+        </section>
+
+        <section class="panel">
+          <h2>Réglages généraux du site</h2>
+          <form id="settingsForm" class="fields">
+            <div class="full">
+              <label>Top Bar (COD / Promo)</label>
+              <input id="topBar" />
+            </div>
+            <div>
+              <label>Titre Promo Banner</label>
+              <input id="promoBig" />
+            </div>
+            <div>
+              <label>Kicker Promo</label>
+              <input id="promoKicker" />
+            </div>
+            <div class="full">
+              <label>Description Promo</label>
+              <input id="promoText" />
+            </div>
+            <div>
+              <label>WhatsApp (sans +)</label>
+              <input id="whatsapp" />
+            </div>
+            <div>
+              <label>Google Apps Script URL (/exec)</label>
+              <input id="sheetUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+            </div>
+            <div class="full">
+              <button type="submit" class="btn-gold" style="width:100%">Sauvegarder les réglages</button>
+            </div>
+          </form>
+          <div class="toast" id="setToast">Réglages sauvegardés ✓</div>
+        </section>
+      </div>
+
+      <section class="panel">
+        <h2>Catalogue actuel (<span id="count">0</span>)</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead>
+              <tr><th>Photo</th><th>Modèle</th><th>Prix</th><th>Cat.</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "ZIADWATCHES_DATA_V1";
+
+    const DEFAULT_DATA = {
+      settings: {
+        topBar: "Paiement à la livraison (COD) — Échange facile sous 48h",
+        promoKicker: "ÉDITION SPORT • MAROC",
+        promoBig: "1 + 1 = 3",
+        promoText: "Achetez 2 articles sport, recevez le 3e offert sur une sélection. Paiement à la livraison partout au Maroc.",
+        whatsapp: "212600000000",
+        sheetUrl: "https://script.google.com/macros/s/AKfycbwpG7BIXmYo0UNy6d5tusejO4EUmGFo8LOK3lIT4f5vaeK39ahvi1N7v2dTBSblJFcw5Q/exec"
+      },
+      products: [
+        {
+          id: "p1", title: "Ziad Sport Chrono Boîte", category: "Montres", badge: "-45%",
+          price: 180, oldPrice: 330,
+          image: "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80",
+          colors: ["#111111", "#c6972c"]
+        },
+        {
+          id: "p2", title: "Ziad Pulse Silicone Sport", category: "Best Seller", badge: "-40%",
+          price: 220, oldPrice: 370,
+          image: "https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=700&q=80",
+          colors: ["#111111", "#9ca3af"]
+        },
+        {
+          id: "p3", title: "Ziad Apex Carrée Sport", category: "Coffrets", badge: "-42%",
+          price: 200, oldPrice: 350,
+          image: "https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=700&q=80",
+          colors: ["#374151", "#e5e7eb"]
+        },
+        {
+          id: "p4", title: "Ziad Endurance Pack", category: "Packs", badge: "-46%",
+          price: 170, oldPrice: 320,
+          image: "https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=700&q=80",
+          colors: ["#111111", "#78350f"]
+        }
+      ]
+    };
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_DATA));
+        return structuredClone(DEFAULT_DATA);
+      }
+      try {
+        const parsed = JSON.parse(raw);
+        return {
+          settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
+          products: Array.isArray(parsed.products) ? parsed.products : structuredClone(DEFAULT_DATA.products)
+        };
+      } catch { return structuredClone(DEFAULT_DATA); }
+    }
+
+    let state = loadData();
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderTable();
+    }
+
+    function showToast(id) {
+      const el = document.getElementById(id);
+      el.style.display = "block";
+      setTimeout(() => el.style.display = "none", 1800);
+    }
+
+    function fillSettings() {
+      const s = state.settings;
+      topBar.value = s.topBar || "";
+      promoKicker.value = s.promoKicker || "";
+      promoBig.value = s.promoBig || "";
+      promoText.value = s.promoText || "";
+      whatsapp.value = s.whatsapp || "";
+      sheetUrl.value = s.sheetUrl || "";
+    }
+
+    function handleFileImage(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => { image.value = reader.result; };
+      reader.readAsDataURL(file);
+    }
+
+    productForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const id = editId.value || ("p_" + Date.now());
+      const item = {
+        id,
+        title: title.value.trim(),
+        category: category.value,
+        badge: badge.value.trim(),
+        price: Number(price.value),
+        oldPrice: Number(oldPrice.value) || 0,
+        image: image.value.trim(),
+        colors: colors.value.split(",").map(c => c.trim()).filter(Boolean)
+      };
+      const idx = state.products.findIndex(p => p.id === id);
+      if (idx >= 0) state.products[idx] = item;
+      else state.products.unshift(item);
+      saveState();
+      clearForm();
+      showToast("prodToast");
+    });
+
+    function editProduct(id) {
+      const p = state.products.find(x => x.id === id);
+      if (!p) return;
+      editId.value = p.id;
+      title.value = p.title;
+      category.value = p.category;
+      badge.value = p.badge || "";
+      price.value = p.price;
+      oldPrice.value = p.oldPrice || "";
+      image.value = p.image;
+      colors.value = (p.colors || []).join(", ");
+      formTitle.textContent = "Modifier la montre";
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function deleteProduct(id) {
+      if (!confirm("Supprimer cette montre ?")) return;
+      state.products = state.products.filter(p => p.id !== id);
+      saveState();
+    }
+
+    function clearForm() {
+      productForm.reset();
+      editId.value = "";
+      colors.value = "#111111, #c6972c";
+      formTitle.textContent = "Ajouter une montre";
+    }
+
+    settingsForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      state.settings = {
+        topBar: topBar.value.trim(),
+        promoKicker: promoKicker.value.trim(),
+        promoBig: promoBig.value.trim(),
+        promoText: promoText.value.trim(),
+        whatsapp: whatsapp.value.trim(),
+        sheetUrl: sheetUrl.value.trim()
+      };
+      saveState();
+      showToast("setToast");
+    });
+
+    function renderTable() {
+      count.textContent = state.products.length;
+      tableBody.innerHTML = state.products.map(p => `
+        <tr>
+          <td><img src="${p.image}" alt=""></td>
+          <td><strong>${p.title}</strong></td>
+          <td>${p.price} DH ${p.oldPrice ? `<s>${p.oldPrice}</s>` : ""}</td>
+          <td>${p.category}</td>
+          <td class="row-btns">
+            <button onclick="editProduct('${p.id}')">Modifier</button>
+            <button class="btn-danger" onclick="deleteProduct('${p.id}')">Suppr.</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "catalog.json";
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          if (Array.isArray(parsed.products)) {
+            state = { settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) }, products: parsed.products };
+            saveState();
+            fillSettings();
+            alert("Catalogue importé ✓");
+          }
+        } catch { alert("Fichier JSON invalide"); }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetDefault() {
+      if (!confirm("Revenir au catalogue par défaut ?")) return;
+      state = structuredClone(DEFAULT_DATA);
+      saveState();
+      fillSettings();
+    }
+
+    fillSettings();
+    renderTable();
+  </script>
+</body>
+</html>
