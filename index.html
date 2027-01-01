@@ -223,13 +223,14 @@
     const WISH_KEY = "ZIADWATCHES_WISH_V1";
     const CART_KEY = "ZIADWATCHES_CART_V1";
     const ORDERS_KEY = "ZIADWATCHES_ORDERS_V1";
+    const DEFAULT_WHATSAPP = "212625363184";
     const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbyC_baIfnFNx3Tv6uMtgd2KGVhaiE9oY0-iHC7gKxhbk68BTlrmRV_Dnu0e9V1VqY-rGQ/exec";
 
     const FALLBACK_SETTINGS = {
       topBar: "Paiement à la livraison (COD) — Échange facile sous 48h",
       promoKicker: "ÉDITION SPORT • MAROC", promoBig: "1 + 1 = 3",
       promoText: "Achetez 2 articles sport, recevez le 3e offert sur une sélection.",
-      whatsapp: "212600000000", sheetUrl: DEFAULT_SHEET_URL
+      whatsapp: DEFAULT_WHATSAPP, sheetUrl: DEFAULT_SHEET_URL
     };
     const FALLBACK_PRODUCTS = [
       { id:"p1", title:"Ziad Sport Chrono Boîte", category:"Montres", badge:"-45%", price:180, oldPrice:330, image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80", colors:["#111111","#c6972c"] },
@@ -245,6 +246,26 @@
     let cart = JSON.parse(localStorage.getItem(CART_KEY) || "[]");
     let selectedColors = {};
 
+    const countdownEl = document.getElementById("countdown");
+    const topBarEl = document.getElementById("topBar");
+    const promoKickerEl = document.getElementById("promoKicker");
+    const promoBigEl = document.getElementById("promoBig");
+    const promoTextEl = document.getElementById("promoText");
+    const catsBox = document.getElementById("catsBox");
+    const resultCount = document.getElementById("resultCount");
+    const activeFilterLabel = document.getElementById("activeFilterLabel");
+    const sortSelect = document.getElementById("sortSelect");
+    const searchInput = document.getElementById("searchInput");
+    const productsGrid = document.getElementById("productsGrid");
+    const orderForm = document.getElementById("orderForm");
+    const statusMsg = document.getElementById("statusMsg");
+    const overlay = document.getElementById("overlay");
+    const cartDrawer = document.getElementById("cartDrawer");
+    const cartItems = document.getElementById("cartItems");
+    const cartTotal = document.getElementById("cartTotal");
+    const quickModal = document.getElementById("quickModal");
+    const toast = document.getElementById("toast");
+
     let currentSlide = 0;
     const slides = document.querySelectorAll(".slide"), dotsBox = document.getElementById("sliderDots");
     slides.forEach((_, i) => { const b = document.createElement("button"); b.className = "dot" + (i===0?" active":""); b.onclick = () => goSlide(i); dotsBox.appendChild(b); });
@@ -253,10 +274,10 @@
     setInterval(() => moveSlide(1), 5000);
 
     let remaining = 8*3600 + 24*60 + 12;
-    setInterval(() => { if (remaining > 0) remaining--; countdown.textContent = `⏳ Fin de l'offre : ${String(Math.floor(remaining/3600)).padStart(2,"0")}h : ${String(Math.floor((remaining%3600)/60)).padStart(2,"0")}m : ${String(remaining%60).padStart(2,"0")}s`; }, 1000);
+    setInterval(() => { if (remaining > 0) remaining--; countdownEl.textContent = `⏳ Fin de l'offre : ${String(Math.floor(remaining/3600)).padStart(2,"0")}h : ${String(Math.floor((remaining%3600)/60)).padStart(2,"0")}m : ${String(remaining%60).padStart(2,"0")}s`; }, 1000);
 
     function showToast(msg) { toast.textContent = msg; toast.classList.add("show"); setTimeout(() => toast.classList.remove("show"), 2000); }
-    function toggleSearch() { searchBar.classList.toggle("open"); if (searchBar.classList.contains("open")) searchInput.focus(); }
+    function toggleSearch() { const sb = document.getElementById("searchBar"); sb.classList.toggle("open"); if (sb.classList.contains("open")) searchInput.focus(); }
 
     async function initStore() {
       let jsonData = null;
@@ -268,12 +289,13 @@
         products: (localData?.products?.length ? localData.products : (jsonData?.products?.length ? jsonData.products : FALLBACK_PRODUCTS))
       };
       if (!merged.settings.sheetUrl) merged.settings.sheetUrl = DEFAULT_SHEET_URL;
+      merged.settings.whatsapp = DEFAULT_WHATSAPP;
       ACTIVE_SETTINGS = merged.settings;
       ALL_PRODUCTS = merged.products;
-      topBar.textContent = ACTIVE_SETTINGS.topBar;
-      promoKicker.textContent = ACTIVE_SETTINGS.promoKicker;
-      promoBig.textContent = ACTIVE_SETTINGS.promoBig;
-      promoText.textContent = ACTIVE_SETTINGS.promoText;
+      topBarEl.textContent = ACTIVE_SETTINGS.topBar;
+      promoKickerEl.textContent = ACTIVE_SETTINGS.promoKicker;
+      promoBigEl.textContent = ACTIVE_SETTINGS.promoBig;
+      promoTextEl.textContent = ACTIVE_SETTINGS.promoText;
       renderCategories(); renderProducts(); updateBadges(); syncOrderSummary();
     }
 
@@ -285,7 +307,7 @@
       }).join("");
     }
     function filterCat(c) { onlyWishlist = false; activeCategory = c; renderCategories(); renderProducts(); }
-    function showFavorites() { onlyWishlist = !onlyWishlist; renderCategories(); renderProducts(); catalogue.scrollIntoView(); }
+    function showFavorites() { onlyWishlist = !onlyWishlist; renderCategories(); renderProducts(); document.getElementById("catalogue").scrollIntoView(); }
     function toggleWish(id) { wishList = wishList.includes(id) ? wishList.filter(x=>x!==id) : [...wishList,id]; localStorage.setItem(WISH_KEY, JSON.stringify(wishList)); updateBadges(); renderProducts(); }
     function pickColor(id, c) { selectedColors[id] = c; renderProducts(); }
     const discountPercent = p => (!p.oldPrice || p.oldPrice<=p.price) ? 0 : Math.round(((p.oldPrice-p.price)/p.oldPrice)*100);
@@ -314,11 +336,14 @@
 
     function openQuickView(id) {
       const p = ALL_PRODUCTS.find(x=>x.id===id); if (!p) return;
-      qvImg.src = p.image; qvBadge.textContent = p.badge || p.category; qvTitle.textContent = p.title;
-      qvPrice.textContent = `${p.price} DH`; qvOldPrice.textContent = p.oldPrice ? `${p.oldPrice} DH` : "";
+      document.getElementById("qvImg").src = p.image;
+      document.getElementById("qvBadge").textContent = p.badge || p.category;
+      document.getElementById("qvTitle").textContent = p.title;
+      document.getElementById("qvPrice").textContent = `${p.price} DH`;
+      document.getElementById("qvOldPrice").textContent = p.oldPrice ? `${p.oldPrice} DH` : "";
       const selColor = selectedColors[p.id] || p.colors?.[0] || "";
-      qvSwatches.innerHTML = (p.colors||[]).map(c=>`<span class="swatch ${c===selColor?"selected":""}" style="background:${c}" onclick="pickColor('${p.id}','${c}');openQuickView('${p.id}')"></span>`).join("");
-      qvAddBtn.onclick = () => { addToCart(p.id); closeAll(); };
+      document.getElementById("qvSwatches").innerHTML = (p.colors||[]).map(c=>`<span class="swatch ${c===selColor?"selected":""}" style="background:${c}" onclick="pickColor('${p.id}','${c}');openQuickView('${p.id}')"></span>`).join("");
+      document.getElementById("qvAddBtn").onclick = () => { addToCart(p.id); closeAll(); };
       overlay.classList.add("open"); quickModal.classList.add("open");
     }
 
@@ -331,7 +356,10 @@
     }
     function changeQty(i, d) { cart[i].qty += d; if (cart[i].qty <= 0) cart.splice(i,1); saveCart(); renderCart(); }
     function saveCart() { localStorage.setItem(CART_KEY, JSON.stringify(cart)); updateBadges(); syncOrderSummary(); }
-    function updateBadges() { wishCount.textContent = wishList.length; cartCount.textContent = cart.reduce((s,i)=>s+i.qty,0); }
+    function updateBadges() {
+      document.getElementById("wishCount").textContent = wishList.length;
+      document.getElementById("cartCount").textContent = cart.reduce((s,i)=>s+i.qty,0);
+    }
     function renderCart() {
       if (!cart.length) { cartItems.innerHTML = `<p style="color:var(--muted);text-align:center;margin-top:40px;">Panier vide.</p>`; cartTotal.textContent = "0 DH"; return; }
       let t = 0;
@@ -341,21 +369,27 @@
     function openCart() { renderCart(); overlay.classList.add("open"); cartDrawer.classList.add("open"); }
     function closeAll() { overlay.classList.remove("open"); cartDrawer.classList.remove("open"); quickModal.classList.remove("open"); }
     function syncOrderSummary() {
+      const summaryEl = document.getElementById("orderSummary");
       if (!cart.length) { return; }
       const t = cart.reduce((s,i)=>s+i.price*i.qty,0);
-      orderSummary.value = cart.map(i=>`${i.qty}x ${i.title}${i.color?` [${i.color}]`:""} (${i.price} DH)`).join(" | ") + ` — Total: ${t} DH`;
+      summaryEl.value = cart.map(i=>`${i.qty}x ${i.title}${i.color?` [${i.color}]`:""} (${i.price} DH)`).join(" | ") + ` — Total: ${t} DH`;
     }
-    function proceedCheckout() { closeAll(); syncOrderSummary(); commander.scrollIntoView({ behavior:"smooth" }); }
+    function proceedCheckout() { closeAll(); syncOrderSummary(); document.getElementById("commander").scrollIntoView({ behavior:"smooth" }); }
 
     orderForm.addEventListener("submit", async function (e) {
       e.preventDefault();
       const form = e.currentTarget;
       const btn = document.getElementById("submitOrderBtn");
 
-      let summary = (orderSummary.value || "").trim();
-      const nameVal = (name.value || "").trim();
-      const phoneVal = (phone.value || "").trim();
-      const cityVal = (city.value || "").trim();
+      const summaryEl = document.getElementById("orderSummary");
+      const nameEl = document.getElementById("name");
+      const phoneEl = document.getElementById("phone");
+      const cityEl = document.getElementById("city");
+
+      let summary = (summaryEl.value || "").trim();
+      const nameVal = (nameEl.value || "").trim();
+      const phoneVal = (phoneEl.value || "").trim();
+      const cityVal = (cityEl.value || "").trim();
 
       if (!nameVal || !phoneVal || !cityVal) {
         statusMsg.style.display = "block";
@@ -366,7 +400,7 @@
 
       if (!summary) {
         summary = "Commande rapide (sans sélection panier) — Total: 0 DH";
-        orderSummary.value = summary;
+        summaryEl.value = summary;
       }
 
       btn.disabled = true;
@@ -379,16 +413,10 @@
       const newOrder = {
         id: "ZW-" + Math.floor(1000 + Math.random() * 9000),
         date: new Date().toLocaleString("fr-MA"),
-        name: nameVal,
-        phone: phoneVal,
-        city: cityVal,
-        summary,
-        amount,
-        status: "En attente",
-        note: ""
+        name: nameVal, phone: phoneVal, city: cityVal,
+        summary, amount, status: "En attente", note: ""
       };
 
-      // 1. LocalStorage immédiat
       try {
         const existing = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
         const list = Array.isArray(existing) ? existing : [];
@@ -398,17 +426,12 @@
         console.error("localStorage error:", err);
       }
 
-      // 2. Envoi Google Sheet
       const sheetUrl = ACTIVE_SETTINGS.sheetUrl || DEFAULT_SHEET_URL;
       let sheetOk = false;
       if (sheetUrl) {
         try {
           const body = new URLSearchParams({
-            id: newOrder.id,
-            model: summary,
-            name: nameVal,
-            phone: phoneVal,
-            city: cityVal
+            id: newOrder.id, model: summary, name: nameVal, phone: phoneVal, city: cityVal
           });
           await fetch(sheetUrl, { method: "POST", mode: "no-cors", body });
           sheetOk = true;
@@ -423,7 +446,7 @@
         ? `Commande ${newOrder.id} enregistrée (Local + Sheet) ✓`
         : `Commande ${newOrder.id} enregistrée en local ✓`;
 
-      const waNum = (ACTIVE_SETTINGS.whatsapp || "212600000000").replace(/\D/g, "");
+      const waNum = DEFAULT_WHATSAPP;
       const msg = `Bonjour ZiadWatches, commande (${newOrder.id}):%0A- Articles: ${encodeURIComponent(summary)}%0A- Nom: ${encodeURIComponent(nameVal)}%0A- Tél: ${encodeURIComponent(phoneVal)}%0A- Ville: ${encodeURIComponent(cityVal)}`;
 
       cart = [];
