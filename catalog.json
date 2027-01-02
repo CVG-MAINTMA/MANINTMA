@@ -2,7 +2,7 @@
   "settings": {
     "topBar": "Paiement à la livraison (COD) — Échange facile sous 48h",
     "promoKicker": "ÉDITION SPORT • MAROC",
-    "promoBig": "1 + 3 = 3",
+    "promoBig": "1 + 1 = 3",
     "promoText": "Achetez 2 articles sport, recevez le 3e offert sur une sélection. Paiement à la livraison partout au Maroc.",
     "whatsapp": "212625363184",
     "sheetUrl": "https://script.google.com/macros/s/AKfycbwpG7BIXmYo0UNy6d5tusejO4EUmGFo8LOK3lIT4f5vaeK39ahvi1N7v2dTBSblJFcw5Q/exec"
@@ -11,7 +11,7 @@
     {
       "id": "p_1798885721784",
       "title": "sac a dos femme",
-      "category": "Montres",
+      "category": "Hommes",
       "badge": "-40%",
       "price": 159,
       "oldPrice": 230,
@@ -19,12 +19,13 @@
       "colors": [
         "#111111",
         "#c6972c"
-      ]
+      ],
+      "stock": 10
     },
     {
       "id": "p_1798885519498",
       "title": "Montre femme Festina Swiss Made Classics F20089/1",
-      "category": "Montres",
+      "category": "Hommes",
       "badge": "-40%",
       "price": 249,
       "oldPrice": 320,
@@ -32,12 +33,13 @@
       "colors": [
         "#111111",
         "#c6972c"
-      ]
+      ],
+      "stock": 10
     },
     {
       "id": "p_1798884167510",
       "title": "sac a dos",
-      "category": "Packs",
+      "category": "Hommes",
       "badge": "-40%",
       "price": 149,
       "oldPrice": 290,
@@ -45,12 +47,13 @@
       "colors": [
         "#111111",
         "#c6972c"
-      ]
+      ],
+      "stock": 10
     },
     {
       "id": "p1",
       "title": "Ziad Sport Chrono Boîte",
-      "category": "Montres",
+      "category": "Hommes",
       "badge": "-45%",
       "price": 180,
       "oldPrice": 330,
@@ -58,12 +61,13 @@
       "colors": [
         "#111111",
         "#c6972c"
-      ]
+      ],
+      "stock": 10
     },
     {
       "id": "p2",
       "title": "Ziad Pulse Silicone Sport",
-      "category": "Best Seller",
+      "category": "Hommes",
       "badge": "-40%",
       "price": 220,
       "oldPrice": 370,
@@ -71,12 +75,13 @@
       "colors": [
         "#111111",
         "#9ca3af"
-      ]
+      ],
+      "stock": 10
     },
     {
       "id": "p3",
       "title": "Ziad Apex Carrée Sport",
-      "category": "Coffrets",
+      "category": "Femmes",
       "badge": "-42%",
       "price": 200,
       "oldPrice": 350,
@@ -84,12 +89,13 @@
       "colors": [
         "#374151",
         "#e5e7eb"
-      ]
+      ],
+      "stock": 10
     },
     {
       "id": "p4",
       "title": "Ziad Endurance Pack",
-      "category": "Packs",
+      "category": "Hommes",
       "badge": "-46%",
       "price": 170,
       "oldPrice": 320,
@@ -97,7 +103,8 @@
       "colors": [
         "#111111",
         "#78350f"
-      ]
+      ],
+      "stock": 0
     }
   ]
 }
