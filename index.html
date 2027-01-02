@@ -11,6 +11,7 @@
       --bg: #ffffff; --soft: #faf7f0; --ink: #111111; --muted: #6b7280;
       --gold: #c6972c; --gold-light: #f0cf7a; --gold-dark: #a67818;
       --border: #e7e2d6; --shadow: 0 18px 40px rgba(17,17,17,.08);
+      --ok: #15803d; --warn: #d97706; --bad: #dc2626;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; }
@@ -37,7 +38,6 @@
 
     .container { max-width: 1220px; margin: 0 auto; padding: 0 18px; }
 
-    /* Hero Slider */
     .hero-slider { position: relative; margin: 20px auto; border-radius: 26px; overflow: hidden; min-height: 390px; background: #0d2b1d; box-shadow: var(--shadow); }
     .slide { display: none; width: 100%; min-height: 390px; padding: 44px 44px; grid-template-columns: 1.2fr .8fr; gap: 26px; align-items: center; color: #fff; }
     .slide.active { display: grid; }
@@ -63,7 +63,6 @@
     .trust div:last-child { border-right: none; }
     .trust span { display: block; color: var(--gold-dark); font-size: 1.2rem; margin-bottom: 5px; }
 
-    /* Collections */
     .section-head { text-align: center; margin-bottom: 24px; }
     .section-head small { color: var(--gold-dark); font-weight: 700; letter-spacing: 3px; text-transform: uppercase; font-size: .74rem; }
     .section-head h2 { font-family: 'Cinzel', serif; font-size: clamp(1.6rem,3.2vw,2.3rem); margin-top: 6px; }
@@ -80,7 +79,6 @@
     .col-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .col-count { font-size: .78rem; color: var(--gold-light); font-weight: 600; background: rgba(255,255,255,.12); padding: 6px 12px; border-radius: 999px; }
 
-    /* Collection View */
     #collectionView { display: none; margin-bottom: 52px; }
     #collectionView.active { display: block; }
     .col-banner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; background: linear-gradient(120deg, #111 0%, #262116 100%); color: #fff; padding: 26px 30px; border-radius: 22px; margin: 22px 0 18px; }
@@ -94,7 +92,6 @@
     .toolbar-left { display: flex; align-items: center; gap: 12px; font-size: .9rem; }
     .sort-select { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: #fff; font-size: .85rem; font-weight: 600; }
 
-    /* Product Cards (BUY + AJOUTER AU PANIER) */
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 20px; }
     .card { border: 1px solid #d9d9d9; border-radius: 22px; padding: 14px; background: #fff; display: flex; flex-direction: column; position: relative; box-shadow: 0 8px 24px rgba(0,0,0,.04); }
     .badge-off { position: absolute; top: 22px; left: 22px; z-index: 2; background: #b88924; color: #fff; font-weight: 700; font-size: .75rem; padding: 4px 10px; border-radius: 999px; }
@@ -102,9 +99,16 @@
     .card-img-wrap { border-radius: 14px; overflow: hidden; cursor: pointer; background: #f3f4f6; }
     .card img { width: 100%; height: 225px; object-fit: cover; display: block; }
     .title { font-weight: 800; font-size: .98rem; margin: 12px 0 4px; text-transform: uppercase; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-    .prices { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
+    .prices { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
     .prices strong { color: #111; font-size: 1.08rem; font-weight: 700; }
     .prices s { color: var(--muted); font-size: .85rem; }
+
+    .stock-line { display: inline-flex; align-items: center; gap: 7px; font-size: .84rem; font-weight: 700; margin-bottom: 10px; }
+    .stock-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .stock-ok { color: var(--ok); } .stock-ok .stock-dot { background: var(--ok); }
+    .stock-low { color: var(--warn); } .stock-low .stock-dot { background: var(--warn); }
+    .stock-out { color: var(--bad); } .stock-out .stock-dot { background: var(--bad); }
+
     .swatches { display: flex; gap: 6px; margin-bottom: 12px; }
     .swatch { width: 19px; height: 19px; border-radius: 50%; border: 2px solid #e5e7eb; cursor: pointer; }
     .swatch.selected { border-color: var(--ink); transform: scale(1.12); }
@@ -115,15 +119,15 @@
       cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
       box-shadow: 0 8px 18px rgba(0,0,0,.18); margin-bottom: 9px; transition: transform .15s, background .2s;
     }
-    .btn-buy:hover { background: #1e1e1e; transform: translateY(-1px); }
+    .btn-buy:hover:not(:disabled) { background: #1e1e1e; transform: translateY(-1px); }
     .btn-add-cart {
       width: 100%; background: #181818; color: #fff; border: none; border-radius: 8px;
       padding: 12px 14px; font-weight: 700; font-size: .82rem; letter-spacing: .9px; text-transform: uppercase;
       cursor: pointer; transition: background .2s;
     }
-    .btn-add-cart:hover { background: #000; }
+    .btn-add-cart:hover:not(:disabled) { background: #000; }
+    button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
 
-    /* Checkout Section */
     .checkout { background: var(--soft); border: 1px solid var(--border); border-radius: 22px; padding: 30px; max-width: 720px; margin: 16px auto 60px; }
     .checkout h2 { font-family: 'Cinzel', serif; text-align: center; margin-bottom: 6px; }
     .checkout p { text-align: center; color: var(--muted); font-size: .9rem; margin-bottom: 18px; }
@@ -132,7 +136,6 @@
     input, select, textarea { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid #d1d5db; background: #fff; font-size: .92rem; font-family: inherit; }
     .status { display: none; margin-top: 12px; text-align: center; font-weight: 600; font-size: .9rem; }
 
-    /* Drawers */
     .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.56); z-index: 90; }
     .overlay.open { display: block; }
     .drawer { position: fixed; top: 0; right: -420px; width: min(390px,100vw); height: 100vh; background: #fff; z-index: 100; display: flex; flex-direction: column; transition: right .3s ease; }
@@ -145,7 +148,6 @@
     .qty-ctrl { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; }
     .qty-ctrl button { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
 
-    /* Product Detail Modal (Description) */
     .detail-modal {
       display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
       width: min(860px, 95vw); max-height: 90vh; overflow-y: auto; background: #fff;
@@ -160,7 +162,6 @@
     .detail-desc { font-size: .92rem; color: #374151; line-height: 1.6; }
     .detail-specs { background: var(--soft); border: 1px solid var(--border); border-radius: 14px; padding: 14px; font-size: .84rem; line-height: 1.65; color: #1f2937; }
 
-    /* COD Express Modal (Image 2 style) */
     .cod-modal {
       display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
       width: min(920px, 96vw); max-height: 92vh; overflow-y: auto; background: #fff;
@@ -222,7 +223,6 @@
   </div>
 
   <main class="container">
-    <!-- ACCUEIL -->
     <div id="homeView">
       <section class="hero-slider">
         <div class="slide slide-1 active">
@@ -272,7 +272,6 @@
       </section>
     </div>
 
-    <!-- COLLECTION VIEW -->
     <section id="collectionView">
       <div class="col-banner">
         <div><small id="colBannerTag">Collection</small><h2 id="colBannerTitle">Montres Hommes</h2></div>
@@ -298,7 +297,6 @@
       <div class="grid" id="productsGrid"></div>
     </section>
 
-    <!-- CHECKOUT CLASSIQUE -->
     <section class="checkout" id="commander">
       <h2>Finaliser la commande</h2>
       <p>Enregistrement local + Google Sheet + WhatsApp.</p>
@@ -315,7 +313,6 @@
 
   <div class="overlay" id="overlay" onclick="closeAll()"></div>
 
-  <!-- CART DRAWER -->
   <aside class="drawer" id="cartDrawer">
     <div class="drawer-head"><strong>Votre Panier</strong><button class="icon-btn" onclick="closeAll()">✕</button></div>
     <div class="drawer-body" id="cartItems"></div>
@@ -325,7 +322,6 @@
     </div>
   </aside>
 
-  <!-- PRODUCT DESCRIPTION MODAL -->
   <div class="detail-modal" id="detailModal">
     <img id="dtImg" class="detail-img" src="" alt="">
     <div class="detail-body">
@@ -333,6 +329,7 @@
       <span class="detail-kicker" id="dtKicker">FICHE PRODUIT</span>
       <h2 class="detail-title" id="dtTitle"></h2>
       <div class="prices"><strong id="dtPrice"></strong><s id="dtOldPrice"></s></div>
+      <div class="stock-line" id="dtStock"></div>
       <div class="swatches" id="dtSwatches"></div>
       <p class="detail-desc" id="dtDesc"></p>
       <div class="detail-specs" id="dtSpecs"></div>
@@ -341,7 +338,6 @@
     </div>
   </div>
 
-  <!-- COD EXPRESS MODAL -->
   <div class="cod-modal" id="codModal">
     <div class="cod-head">
       <h3>🏠 COMMANDE AVEC PAIEMENT À LA LIVRAISON</h3>
@@ -350,37 +346,17 @@
     <form id="codForm" class="cod-grid">
       <div>
         <div class="form-grid">
-          <div class="cod-field">
-            <label>Nom Complet <span>*</span></label>
-            <div class="cod-input-wrap"><span class="cod-ico">👤</span><input type="text" id="codName" required placeholder="Votre nom complet"></div>
-          </div>
-          <div class="cod-field">
-            <label>Téléphone <span>*</span></label>
-            <div class="cod-input-wrap"><span class="cod-ico">📞</span><input type="tel" id="codPhone" required placeholder="06..."></div>
-          </div>
-          <div class="cod-field">
-            <label>Ville <span>*</span></label>
-            <div class="cod-input-wrap"><span class="cod-ico">📍</span><input type="text" id="codCity" required placeholder="Ville"></div>
-          </div>
-          <div class="cod-field">
-            <label>VOTRE ADRESSE COMPLETE <span>*</span></label>
-            <div class="cod-input-wrap"><span class="cod-ico">📍</span><input type="text" id="codAddress" required placeholder="Adresse"></div>
-          </div>
+          <div class="cod-field"><label>Nom Complet <span>*</span></label><div class="cod-input-wrap"><span class="cod-ico">👤</span><input type="text" id="codName" required placeholder="Votre nom complet"></div></div>
+          <div class="cod-field"><label>Téléphone <span>*</span></label><div class="cod-input-wrap"><span class="cod-ico">📞</span><input type="tel" id="codPhone" required placeholder="06..."></div></div>
+          <div class="cod-field"><label>Ville <span>*</span></label><div class="cod-input-wrap"><span class="cod-ico">📍</span><input type="text" id="codCity" required placeholder="Ville"></div></div>
+          <div class="cod-field"><label>VOTRE ADRESSE COMPLETE <span>*</span></label><div class="cod-input-wrap"><span class="cod-ico">📍</span><input type="text" id="codAddress" required placeholder="Adresse"></div></div>
         </div>
-
         <div class="cod-field" style="margin-top:8px;">
           <label>Mode de livraison</label>
-          <label class="ship-option active" id="shipFreeLbl">
-            <span><input type="radio" name="shipMode" value="0" checked onchange="updateCodSummary()"> LIVRAISON GRATUITE</span>
-            <span>GRATUITE</span>
-          </label>
-          <label class="ship-option" id="shipPaidLbl">
-            <span><input type="radio" name="shipMode" value="35" onchange="updateCodSummary()"> Livraison Express</span>
-            <span>35.00 dh</span>
-          </label>
+          <label class="ship-option active" id="shipFreeLbl"><span><input type="radio" name="shipMode" value="0" checked onchange="updateCodSummary()"> LIVRAISON GRATUITE</span><span>GRATUITE</span></label>
+          <label class="ship-option" id="shipPaidLbl"><span><input type="radio" name="shipMode" value="35" onchange="updateCodSummary()"> Livraison Express</span><span>35.00 dh</span></label>
         </div>
       </div>
-
       <div>
         <div class="summary-box">
           <div class="summary-row"><span>Sous-total</span><span id="codSubtotal">0.00 dh</span></div>
@@ -404,11 +380,19 @@
 
     const FALLBACK_SETTINGS={topBar:"Paiement à la livraison (COD) — Échange facile sous 48h",promoKicker:"ÉDITION SPORT • MAROC",promoBig:"1 + 1 = 3",promoText:"Achetez 2 articles sport, recevez le 3e offert sur une sélection.",whatsapp:DEFAULT_WHATSAPP,sheetUrl:DEFAULT_SHEET_URL};
     const FALLBACK_PRODUCTS=[
-      {id:"p1",title:"Ziad Sport Chrono Boîte",category:"Hommes",badge:"-45%",price:180,oldPrice:330,image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80",colors:["#111111","#c6972c"],description:"Chronographe sport au design affirmé, conçu pour un confort quotidien et une excellente lisibilité.",specs:"Boîtier : Acier & résine 42mm • Verre : Minéral anti-rayures • Résistance : Éclaboussures & usage quotidien • Livraison : COD Maroc"},
-      {id:"p2",title:"Ziad Pulse Silicone Sport",category:"Hommes",badge:"-40%",price:220,oldPrice:370,image:"https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=700&q=80",colors:["#111111","#9ca3af"],description:"Bracelet silicone souple et boîtier précis pour un style sportif moderne.",specs:"Bracelet : Silicone souple • Fermoir : Boucle ardillon • Style : Sport / Urbain • Échange : 48h"},
-      {id:"p3",title:"Ziad Apex Carrée Sport",category:"Femmes",badge:"-42%",price:200,oldPrice:350,image:"https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=700&q=80",colors:["#374151","#e5e7eb"],description:"Montre carrée élégante avec finitions soignées, idéale pour le bureau et les sorties.",specs:"Format : Carré compact • Finition : Dorée / Argentée • Usage : Quotidien & cadeau"},
-      {id:"p4",title:"Sac à Dos Noir Urban",category:"Accessoires",badge:"-40%",price:149,oldPrice:290,image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80",colors:["#111111","#c6972c"],description:"Sac à dos structuré, compartiments pratiques et tissu résistant pour déplacements et voyages.",specs:"Matière : Tissu déperlant • Compartiments : Principal + poche avant • Usage : Travail / Voyage"}
+      {id:"p1",title:"Ziad Sport Chrono Boîte",category:"Hommes",badge:"-45%",price:180,oldPrice:330,stock:12,image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80",colors:["#111111","#c6972c"],description:"Chronographe sport au design affirmé, conçu pour un confort quotidien et une excellente lisibilité.",specs:"Boîtier : Acier & résine 42mm • Verre : Minéral anti-rayures • Livraison : COD Maroc"},
+      {id:"p2",title:"Ziad Pulse Silicone Sport",category:"Hommes",badge:"-40%",price:220,oldPrice:370,stock:3,image:"https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=700&q=80",colors:["#111111","#9ca3af"],description:"Bracelet silicone souple et boîtier précis pour un style sportif moderne.",specs:"Bracelet : Silicone souple • Fermoir : Boucle ardillon • Échange : 48h"},
+      {id:"p3",title:"Ziad Apex Carrée Sport",category:"Femmes",badge:"-42%",price:200,oldPrice:350,stock:8,image:"https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=700&q=80",colors:["#374151","#e5e7eb"],description:"Montre carrée élégante avec finitions soignées, idéale pour le bureau et les sorties.",specs:"Format : Carré compact • Finition : Dorée / Argentée • Usage : Quotidien & cadeau"},
+      {id:"p4",title:"Sac à Dos Noir Urban",category:"Accessoires",badge:"-40%",price:149,oldPrice:290,stock:0,image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80",colors:["#111111","#c6972c"],description:"Sac à dos structuré, compartiments pratiques et tissu résistant pour déplacements et voyages.",specs:"Matière : Tissu déperlant • Compartiments : Principal + poche avant"}
     ];
+
+    function getStock(p){const n=Number(p?.stock);return Number.isFinite(n)&&n>=0?Math.floor(n):10;}
+    function stockMeta(stock){
+      const n=getStock({stock});
+      if(n<=0)return{cls:"stock-out",text:"Rupture de stock (0)"};
+      if(n<=3)return{cls:"stock-low",text:`Plus que ${n} en stock`};
+      return{cls:"stock-ok",text:`${n} en stock`};
+    }
 
     function getGroup(p){
       const cat=(p.category||"").toLowerCase(),title=(p.title||"").toLowerCase();
@@ -416,19 +400,8 @@
       if(cat.includes("access")||cat.includes("sac")||cat.includes("samta")||cat.includes("ceintur")||cat.includes("chaussett")||cat.includes("tqach")||title.includes("sac")||title.includes("ceintur")||title.includes("samta")||title.includes("chaussett"))return "Accessoires";
       return "Hommes";
     }
-
-    function buildDescription(p){
-      if(p.description)return p.description;
-      const g=getGroup(p);
-      if(g==="Accessoires")return `${p.title} apporte une finition pratique et soignée à votre tenue quotidienne, avec une coupe confortable et durable.`;
-      return `${p.title} allie présence au poignet, lecture claire et finitions durables pour accompagner vos journées au Maroc.`;
-    }
-    function buildSpecs(p){
-      if(p.specs)return p.specs;
-      const g=getGroup(p);
-      if(g==="Accessoires")return "Catégorie : Accessoires • Finition : Résistante • Paiement : À la livraison (COD) • Échange : 48h";
-      return "Mouvement : Quartz précis • Cadran : Haute lisibilité • Paiement : À la livraison (COD) • Échange : 48h";
-    }
+    function buildDescription(p){return p.description||(getGroup(p)==="Accessoires"?`${p.title} apporte une finition pratique et soignée à votre tenue quotidienne.`:`${p.title} allie présence au poignet, lecture claire et finitions durables.`);}
+    function buildSpecs(p){return p.specs||(getGroup(p)==="Accessoires"?"Catégorie : Accessoires • Paiement : COD • Échange : 48h":"Mouvement : Quartz précis • Paiement : COD • Échange : 48h");}
 
     let ACTIVE_SETTINGS={...FALLBACK_SETTINGS},ALL_PRODUCTS=[...FALLBACK_PRODUCTS],activeCollection="Hommes",onlyWishlist=false;
     let wishList=JSON.parse(localStorage.getItem(WISH_KEY)||"[]"),cart=JSON.parse(localStorage.getItem(CART_KEY)||"[]"),selectedColors={};
@@ -437,7 +410,6 @@
     const homeView=document.getElementById("homeView"),collectionView=document.getElementById("collectionView");
     const overlay=document.getElementById("overlay"),cartDrawer=document.getElementById("cartDrawer"),detailModal=document.getElementById("detailModal"),codModal=document.getElementById("codModal"),toast=document.getElementById("toast");
 
-    // Slider
     let currentSlide=0;
     const slides=document.querySelectorAll(".slide"),dotsBox=document.getElementById("sliderDots");
     slides.forEach((_,i)=>{const b=document.createElement("button");b.className="dot"+(i===0?" active":"");b.onclick=()=>goSlide(i);dotsBox.appendChild(b);});
@@ -445,7 +417,6 @@
     function moveSlide(d){goSlide(currentSlide+d);}
     setInterval(()=>moveSlide(1),5000);
 
-    // Countdown
     let remaining=8*3600+24*60+12;
     setInterval(()=>{if(remaining>0)remaining--;document.getElementById("countdown").textContent=`⏳ Fin de l'offre : ${String(Math.floor(remaining/3600)).padStart(2,"0")}h : ${String(Math.floor((remaining%3600)/60)).padStart(2,"0")}m : ${String(remaining%60).padStart(2,"0")}s`;},1000);
 
@@ -473,12 +444,17 @@
     function handleSearch(){if((document.getElementById("searchInput").value||"").trim()){if(!collectionView.classList.contains("active"))openCollection("ALL");else renderProducts();}else renderProducts();}
     function showFavorites(){onlyWishlist=true;homeView.style.display="none";collectionView.classList.add("active");document.getElementById("colBannerTag").textContent="Sélection";document.getElementById("colBannerTitle").textContent="Mes Favoris";["Hommes","Femmes","Accessoires","ALL"].forEach(k=>document.getElementById("tab"+k).classList.remove("active"));renderProducts();}
 
+    function persistStore(){
+      try{localStorage.setItem(STORAGE_KEY,JSON.stringify({settings:ACTIVE_SETTINGS,products:ALL_PRODUCTS}));}catch{}
+    }
+
     async function initStore(){
       let jsonData=null;try{const res=await fetch("./catalog.json",{cache:"no-store"});if(res.ok)jsonData=await res.json();}catch{}
       let localData=null;try{localData=JSON.parse(localStorage.getItem(STORAGE_KEY)||"null");}catch{}
       const merged={settings:{...FALLBACK_SETTINGS,...(jsonData?.settings||{}),...(localData?.settings||{})},products:(localData?.products?.length?localData.products:(jsonData?.products?.length?jsonData.products:FALLBACK_PRODUCTS))};
       merged.settings.sheetUrl=DEFAULT_SHEET_URL;merged.settings.whatsapp=DEFAULT_WHATSAPP;
-      ACTIVE_SETTINGS=merged.settings;ALL_PRODUCTS=merged.products;
+      ACTIVE_SETTINGS=merged.settings;
+      ALL_PRODUCTS=merged.products.map(p=>({...p,stock:p.stock===undefined?10:getStock(p)}));
       document.getElementById("topBar").textContent=ACTIVE_SETTINGS.topBar;
       document.getElementById("promoKicker").textContent=ACTIVE_SETTINGS.promoKicker;
       document.getElementById("promoBig").textContent=ACTIVE_SETTINGS.promoBig;
@@ -505,15 +481,17 @@
       document.getElementById("activeFilterLabel").textContent=onlyWishlist?"• Favoris":(activeCollection!=="ALL"?`• ${activeCollection}`:"");
       document.getElementById("productsGrid").innerHTML=list.length?list.map(p=>{
         const isW=wishList.includes(p.id),selColor=selectedColors[p.id]||p.colors?.[0]||"";
+        const st=stockMeta(getStock(p)),out=getStock(p)<=0;
         return `<article class="card">
           ${p.badge?`<span class="badge-off">${p.badge}</span>`:""}
           <button class="wish-btn" onclick="toggleWish('${p.id}')">${isW?"♥":"♡"}</button>
           <div class="card-img-wrap" onclick="openProductDetail('${p.id}')"><img src="${p.image}" alt=""></div>
           <div class="title" onclick="openProductDetail('${p.id}')">${p.title}</div>
           <div class="prices"><strong>${Number(p.price).toFixed(2)} dh</strong>${p.oldPrice?`<s>${Number(p.oldPrice).toFixed(2)} dh</s>`:""}</div>
+          <div class="stock-line ${st.cls}"><span class="stock-dot"></span>${st.text}</div>
           <div class="swatches">${(p.colors||[]).map(c=>`<span class="swatch ${c===selColor?"selected":""}" style="background:${c}" onclick="pickColor('${p.id}','${c}')"></span>`).join("")}</div>
-          <button class="btn-buy" onclick="openCodForProduct('${p.id}')">🛍 BUY</button>
-          <button class="btn-add-cart" onclick="addToCart('${p.id}')">AJOUTER AU PANIER</button>
+          <button class="btn-buy" ${out?"disabled":""} onclick="openCodForProduct('${p.id}')">${out?"Rupture de stock":"🛍 BUY"}</button>
+          <button class="btn-add-cart" ${out?"disabled":""} onclick="addToCart('${p.id}')">${out?"ÉPUISÉ":"AJOUTER AU PANIER"}</button>
         </article>`;
       }).join(""):`<div style="grid-column:1/-1;text-align:center;padding:48px;background:var(--soft);border-radius:18px;color:var(--muted);">Aucun produit dans cette collection.</div>`;
     }
@@ -521,27 +499,47 @@
     function openProductDetail(id){
       const p=ALL_PRODUCTS.find(x=>x.id===id);if(!p)return;
       const selColor=selectedColors[p.id]||p.colors?.[0]||"";
+      const st=stockMeta(getStock(p)),out=getStock(p)<=0;
       document.getElementById("dtImg").src=p.image;
       document.getElementById("dtKicker").textContent=`UNIVERS ${getGroup(p).toUpperCase()}`;
       document.getElementById("dtTitle").textContent=p.title;
       document.getElementById("dtPrice").textContent=`${Number(p.price).toFixed(2)} dh`;
       document.getElementById("dtOldPrice").textContent=p.oldPrice?`${Number(p.oldPrice).toFixed(2)} dh`:"";
+      document.getElementById("dtStock").className=`stock-line ${st.cls}`;
+      document.getElementById("dtStock").innerHTML=`<span class="stock-dot"></span>${st.text}`;
       document.getElementById("dtSwatches").innerHTML=(p.colors||[]).map(c=>`<span class="swatch ${c===selColor?"selected":""}" style="background:${c}" onclick="pickColor('${p.id}','${c}');openProductDetail('${p.id}')"></span>`).join("");
       document.getElementById("dtDesc").textContent=buildDescription(p);
       document.getElementById("dtSpecs").textContent=buildSpecs(p);
-      document.getElementById("dtBuyBtn").onclick=()=>{closeAll();openCodForProduct(p.id);};
-      document.getElementById("dtCartBtn").onclick=()=>{addToCart(p.id);closeAll();};
+      const buyBtn=document.getElementById("dtBuyBtn"),cartBtn=document.getElementById("dtCartBtn");
+      buyBtn.disabled=out;cartBtn.disabled=out;
+      buyBtn.textContent=out?"Rupture de stock":"🛍 BUY";
+      cartBtn.textContent=out?"ÉPUISÉ":"AJOUTER AU PANIER";
+      buyBtn.onclick=()=>{if(!out){closeAll();openCodForProduct(p.id);}};
+      cartBtn.onclick=()=>{if(!out){addToCart(p.id);closeAll();}};
       overlay.classList.add("open");detailModal.classList.add("open");
     }
 
     function addToCart(id){
       const p=ALL_PRODUCTS.find(x=>x.id===id);if(!p)return;
+      const maxStock=getStock(p);
+      if(maxStock<=0){showToast("Rupture de stock.");return;}
       const color=selectedColors[id]||p.colors?.[0]||"";
       const ex=cart.find(i=>i.id===id&&i.color===color);
-      if(ex)ex.qty+=1;else cart.push({id:p.id,title:p.title,price:Number(p.price),image:p.image,color,qty:1});
+      const nextQty=(ex?ex.qty:0)+1;
+      if(nextQty>maxStock){showToast(`Stock max: ${maxStock} article(s).`);return;}
+      if(ex)ex.qty=nextQty;else cart.push({id:p.id,title:p.title,price:Number(p.price),image:p.image,color,qty:1});
       saveCart();showToast(`${p.title} ajouté au panier ✓`);openCart();
     }
-    function changeQty(i,d){cart[i].qty+=d;if(cart[i].qty<=0)cart.splice(i,1);saveCart();renderCart();}
+    function changeQty(i,d){
+      const it=cart[i];if(!it)return;
+      const prod=ALL_PRODUCTS.find(x=>x.id===it.id);
+      const maxStock=prod?getStock(prod):99;
+      const next=it.qty+d;
+      if(next<=0)cart.splice(i,1);
+      else if(next>maxStock)showToast(`Stock max: ${maxStock}`);
+      else it.qty=next;
+      saveCart();renderCart();
+    }
     function saveCart(){localStorage.setItem(CART_KEY,JSON.stringify(cart));updateBadges();syncOrderSummary();}
     function updateBadges(){document.getElementById("wishCount").textContent=wishList.length;document.getElementById("cartCount").textContent=cart.reduce((s,i)=>s+i.qty,0);}
     function renderCart(){
@@ -554,9 +552,8 @@
     function openCart(){renderCart();overlay.classList.add("open");cartDrawer.classList.add("open");}
     function closeAll(){overlay.classList.remove("open");cartDrawer.classList.remove("open");detailModal.classList.remove("open");codModal.classList.remove("open");}
 
-    // COD Modal
     function openCodForProduct(id){
-      const p=ALL_PRODUCTS.find(x=>x.id===id);if(!p)return;
+      const p=ALL_PRODUCTS.find(x=>x.id===id);if(!p||getStock(p)<=0){showToast("Rupture de stock.");return;}
       codItems=[{id:p.id,title:p.title,price:Number(p.price),image:p.image,color:selectedColors[p.id]||p.colors?.[0]||"",qty:1}];
       openCodModal();
     }
@@ -571,9 +568,13 @@
       overlay.classList.add("open");codModal.classList.add("open");
     }
     function changeCodQty(i,d){
-      codItems[i].qty+=d;
-      if(codItems[i].qty<=0)codItems.splice(i,1);
-      if(!codItems.length){closeAll();return;}
+      const it=codItems[i];if(!it)return;
+      const prod=ALL_PRODUCTS.find(x=>x.id===it.id);
+      const maxStock=prod?getStock(prod):99;
+      const next=it.qty+d;
+      if(next<=0){codItems.splice(i,1);if(!codItems.length){closeAll();return;}}
+      else if(next>maxStock){showToast(`Stock max: ${maxStock}`);return;}
+      else it.qty=next;
       updateCodSummary();
     }
     function updateCodSummary(){
@@ -586,26 +587,30 @@
       document.getElementById("codShippingLabel").textContent=ship===0?"GRATUITE":"35.00 dh";
       document.getElementById("codTotal").textContent=`${tot.toFixed(2)} dh`;
       document.getElementById("codSubmitBtn").textContent=`Terminez votre achat - ${tot.toFixed(2)} dh`;
-      document.getElementById("codItemCard").innerHTML=codItems.map((it,i)=>`
-        <img src="${it.image}" alt="">
-        <div style="flex:1;">
-          <div style="font-weight:800;font-size:.86rem;text-transform:uppercase;">${it.title}</div>
-          <div style="font-size:.84rem;color:#374151;">${Number(it.price).toFixed(2)} dh</div>
-          <div class="cod-qty">
-            <button type="button" onclick="changeCodQty(${i},-1)">-</button>
-            <span>${it.qty}</span>
-            <button type="button" onclick="changeCodQty(${i},1)">+</button>
-          </div>
-        </div>
-      `).join("");
+      document.getElementById("codItemCard").innerHTML=codItems.map((it,i)=>{
+        const prod=ALL_PRODUCTS.find(x=>x.id===it.id);
+        const st=prod?stockMeta(getStock(prod)):{cls:"stock-ok",text:"En stock"};
+        return `<img src="${it.image}" alt=""><div style="flex:1;"><div style="font-weight:800;font-size:.86rem;text-transform:uppercase;">${it.title}</div><div style="font-size:.84rem;color:#374151;">${Number(it.price).toFixed(2)} dh</div><div class="stock-line ${st.cls}" style="margin:3px 0 0;font-size:.78rem;"><span class="stock-dot"></span>${st.text}</div><div class="cod-qty"><button type="button" onclick="changeCodQty(${i},-1)">-</button><span>${it.qty}</span><button type="button" onclick="changeCodQty(${i},1)">+</button></div></div>`;
+      }).join("");
     }
 
-    async function submitOrderToBackend({nameVal,phoneVal,cityVal,addressVal,summary,amount,statusEl,btnEl,resetCb}){
+    function decrementStockForItems(items){
+      items.forEach(it=>{
+        const p=ALL_PRODUCTS.find(x=>x.id===it.id);
+        if(p)p.stock=Math.max(0,getStock(p)-Number(it.qty||1));
+      });
+      persistStore();
+      updateCollectionCounts();
+      if(collectionView.classList.contains("active"))renderProducts();
+    }
+
+    async function submitOrderToBackend({nameVal,phoneVal,cityVal,addressVal,summary,amount,itemsToDecrement,statusEl,btnEl,resetCb}){
       btnEl.disabled=true;const prevTxt=btnEl.textContent;btnEl.textContent="Enregistrement...";
       const newOrder={id:"ZW-"+Math.floor(1000+Math.random()*9000),date:new Date().toLocaleString("fr-MA"),name:nameVal,phone:phoneVal,city:cityVal,summary,amount,status:"En attente",note:addressVal?`Adresse: ${addressVal}`:""};
       try{const ex=JSON.parse(localStorage.getItem(ORDERS_KEY)||"[]");const list=Array.isArray(ex)?ex:[];list.unshift(newOrder);localStorage.setItem(ORDERS_KEY,JSON.stringify(list));}catch{}
       const payload={id:newOrder.id,date:newOrder.date,model:summary,name:nameVal,phone:phoneVal,city:cityVal,amount,status:"En attente",note:newOrder.note};
       try{await fetch(ACTIVE_SETTINGS.sheetUrl||DEFAULT_SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload)});}catch(err){console.error("Sheet POST error:",err);}
+      if(itemsToDecrement?.length)decrementStockForItems(itemsToDecrement);
       statusEl.style.display="block";statusEl.style.color="#15803d";statusEl.textContent=`Commande ${newOrder.id} enregistrée ✓`;
       const msg=`Bonjour ZiadWatches, commande (${newOrder.id}):%0A- Articles: ${encodeURIComponent(summary)}%0A- Nom: ${encodeURIComponent(nameVal)}%0A- Tél: ${encodeURIComponent(phoneVal)}%0A- Ville: ${encodeURIComponent(cityVal)}${addressVal?`%0A- Adresse: ${encodeURIComponent(addressVal)}`:""}`;
       btnEl.disabled=false;btnEl.textContent=prevTxt;
@@ -615,20 +620,12 @@
 
     document.getElementById("codForm").addEventListener("submit",async function(e){
       e.preventDefault();
-      const nameVal=document.getElementById("codName").value.trim();
-      const phoneVal=document.getElementById("codPhone").value.trim();
-      const cityVal=document.getElementById("codCity").value.trim();
-      const addressVal=document.getElementById("codAddress").value.trim();
+      const nameVal=document.getElementById("codName").value.trim(),phoneVal=document.getElementById("codPhone").value.trim(),cityVal=document.getElementById("codCity").value.trim(),addressVal=document.getElementById("codAddress").value.trim();
       const ship=Number(document.querySelector('input[name="shipMode"]:checked')?.value||0);
-      const sub=codItems.reduce((s,i)=>s+i.price*i.qty,0);
-      const total=sub+ship;
+      const sub=codItems.reduce((s,i)=>s+i.price*i.qty,0),total=sub+ship;
       const summary=codItems.map(i=>`${i.qty}x ${i.title}${i.color?` [${i.color}]`:""} (${i.price} DH)`).join(" | ")+` | Livraison: ${ship===0?"Gratuite":ship+" DH"} — Total: ${total} DH`;
-      await submitOrderToBackend({
-        nameVal,phoneVal,cityVal,addressVal,summary,amount:total,
-        statusEl:document.getElementById("codStatus"),
-        btnEl:document.getElementById("codSubmitBtn"),
-        resetCb:()=>{e.target.reset();cart=[];saveCart();}
-      });
+      const itemsCopy=codItems.map(i=>({...i}));
+      await submitOrderToBackend({nameVal,phoneVal,cityVal,addressVal,summary,amount:total,itemsToDecrement:itemsCopy,statusEl:document.getElementById("codStatus"),btnEl:document.getElementById("codSubmitBtn"),resetCb:()=>{e.target.reset();cart=[];saveCart();}});
     });
 
     function syncOrderSummary(){
@@ -641,18 +638,11 @@
     document.getElementById("orderForm").addEventListener("submit",async function(e){
       e.preventDefault();
       let summary=(document.getElementById("orderSummary").value||"").trim();
-      const nameVal=document.getElementById("custName").value.trim();
-      const phoneVal=document.getElementById("custPhone").value.trim();
-      const cityVal=document.getElementById("custCity").value.trim();
+      const nameVal=document.getElementById("custName").value.trim(),phoneVal=document.getElementById("custPhone").value.trim(),cityVal=document.getElementById("custCity").value.trim();
       if(!summary){summary="Commande rapide — Total: 0 DH";document.getElementById("orderSummary").value=summary;}
       const m=summary.match(/Total:\s*(\d+)/i),allDh=[...summary.matchAll(/(\d+)\s*DH/gi)];
       const amount=m?Number(m[1]):(allDh.length?Number(allDh[allDh.length-1][1]):0);
-      await submitOrderToBackend({
-        nameVal,phoneVal,cityVal,addressVal:"",summary,amount,
-        statusEl:document.getElementById("statusMsg"),
-        btnEl:document.getElementById("submitOrderBtn"),
-        resetCb:()=>{e.target.reset();cart=[];saveCart();}
-      });
+      await submitOrderToBackend({nameVal,phoneVal,cityVal,addressVal:"",summary,amount,itemsToDecrement:cart.map(i=>({...i})),statusEl:document.getElementById("statusMsg"),btnEl:document.getElementById("submitOrderBtn"),resetCb:()=>{e.target.reset();cart=[];saveCart();}});
     });
 
     initStore();
