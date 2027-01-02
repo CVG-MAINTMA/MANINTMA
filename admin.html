@@ -1,174 +1,155 @@
+Ha howa **l-code kaml dyal `admin.html`** b-l-design clair li bān f t-tswira (upload base64, URL image, badges, couleurs, modifier/supprimer, export/import `catalog.json`), w fih l-option dyal **Catégorie** b-3 dyal l-ikhtiyarat (**Montres Hommes**, **Montres Femmes**, **Accessoires**) bla ma y-qis l-workflow dyal `ZIADWATCHES_DATA_V1` w WhatsApp `212625363184`:
+
+```html
 <!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ZiadWatches — Admin Catalogue</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --bg:#0f131a; --panel:#161c26; --panel-2:#1d2533; --ink:#f3f6fb; --muted:#9aa6b8; --gold:#d4a437; --border:#2a3446; --ok:#22c55e; --bad:#ef4444; }
+    :root { --bg:#faf7f0; --card:#ffffff; --ink:#141414; --muted:#6b7280; --gold:#c6972c; --gold-dark:#a67818; --border:#e7e2d6; --ok:#15803d; --bad:#dc2626; }
     * { box-sizing:border-box; margin:0; padding:0; }
-    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--ink); padding:20px; }
-    .wrap { max-width:1220px; margin:0 auto; }
-    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px 20px; margin-bottom:18px; }
-    .brand { font-size:1.15rem; font-weight:800; } .brand span { color:var(--gold); }
+    body { font-family:'Inter',sans-serif; background:var(--bg); color:var(--ink); padding:24px 16px; }
+    .wrap { max-width:1120px; margin:0 auto; }
+    header { display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:16px 22px; margin-bottom:20px; }
+    .logo { font-family:'Cinzel',serif; font-weight:700; letter-spacing:2px; font-size:1.25rem; color:var(--gold-dark); }
     .actions { display:flex; flex-wrap:wrap; gap:8px; }
-    button,.btn { background:var(--panel-2); color:var(--ink); border:1px solid var(--border); padding:9px 13px; border-radius:9px; font-size:.84rem; font-weight:600; cursor:pointer; text-decoration:none; }
-    .btn-gold { background:var(--gold); color:#111; border-color:var(--gold); }
-    .btn-danger { background:rgba(239,68,68,.16); color:#fca5a5; border-color:rgba(239,68,68,.35); }
-    .grid-main { display:grid; grid-template-columns:390px 1fr; gap:16px; align-items:start; }
-    .card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:18px; }
-    .card h2 { font-size:1rem; margin-bottom:14px; color:#f1f5f9; }
-    .field { margin-bottom:12px; }
-    .field label { display:block; font-size:.78rem; color:var(--muted); margin-bottom:5px; font-weight:600; }
-    input,select { width:100%; background:var(--panel-2); color:var(--ink); border:1px solid var(--border); padding:10px 12px; border-radius:9px; font-size:.88rem; outline:none; }
-    .row-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
-    .preview-box { display:flex; gap:12px; align-items:center; background:var(--panel-2); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:12px; }
-    .preview-box img { width:64px; height:64px; object-fit:cover; border-radius:8px; background:#0f131a; }
+    .btn,.btn-gold,.btn-danger { border-radius:12px; padding:10px 15px; font-size:.86rem; font-weight:700; cursor:pointer; text-decoration:none; border:1px solid var(--border); background:#fff; color:var(--ink); display:inline-flex; align-items:center; gap:6px; }
+    .btn-gold { background:linear-gradient(180deg,#e5be5c,#b98921); color:#111; border-color:#b98921; }
+    .btn-danger { background:#fef2f2; color:var(--bad); border-color:#fecaca; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:22px; padding:26px; margin-bottom:22px; box-shadow:0 10px 28px rgba(17,17,17,.05); }
+    .card h2 { font-size:1.3rem; font-weight:800; margin-bottom:18px; }
+    .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .field { margin-bottom:14px; }
+    .field label { display:block; font-size:.86rem; font-weight:700; margin-bottom:6px; color:#374151; }
+    input,select { width:100%; padding:12px 14px; border-radius:12px; border:1px solid var(--border); background:#fff; font-size:.94rem; font-family:inherit; color:var(--ink); }
+    .upload-box { border:1px solid var(--border); border-radius:12px; padding:12px; background:#fcfbf8; display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+    .preview-thumb { width:56px; height:56px; border-radius:10px; object-fit:cover; border:1px solid var(--border); background:#f3f4f6; }
+    .form-actions { display:flex; gap:10px; margin-top:8px; }
+    .form-actions .btn-gold { flex:1; justify-content:center; padding:13px; }
+    .msg { margin-top:12px; font-size:.9rem; font-weight:700; color:var(--ok); min-height:22px; }
     .toolbar { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px; }
-    .filter-pills { display:flex; flex-wrap:wrap; gap:6px; }
-    .pill-btn { padding:7px 12px; border-radius:999px; font-size:.8rem; }
-    .pill-btn.active { background:var(--gold); color:#111; border-color:var(--gold); }
+    .pills { display:flex; flex-wrap:wrap; gap:8px; }
+    .pill { padding:7px 14px; border-radius:999px; border:1px solid var(--border); background:#fff; font-size:.84rem; font-weight:700; cursor:pointer; }
+    .pill.active { background:#141414; color:#fff; border-color:#141414; }
     .table-wrap { overflow-x:auto; }
-    table { width:100%; border-collapse:collapse; font-size:.84rem; min-width:740px; }
-    th,td { padding:10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
-    th { color:var(--muted); font-size:.74rem; text-transform:uppercase; }
-    .thumb { width:50px; height:50px; object-fit:cover; border-radius:8px; }
-    .col-badge { display:inline-block; padding:4px 9px; border-radius:999px; font-size:.75rem; font-weight:700; background:rgba(212,164,55,.16); color:var(--gold); }
-    .swatches { display:flex; gap:4px; }
-    .dot { width:14px; height:14px; border-radius:50%; border:1px solid rgba(255,255,255,.35); }
-    .msg { margin-top:10px; font-size:.84rem; color:var(--ok); min-height:20px; }
-    .settings-card { margin-top:16px; }
-    @media (max-width:980px) { .grid-main { grid-template-columns:1fr; } }
+    table { width:100%; border-collapse:collapse; font-size:.88rem; min-width:720px; }
+    th,td { padding:12px 10px; border-bottom:1px solid var(--border); text-align:left; vertical-align:middle; }
+    th { font-size:.76rem; text-transform:uppercase; color:var(--muted); }
+    .badge-cat { display:inline-block; padding:4px 10px; border-radius:999px; background:#faf2dc; color:var(--gold-dark); font-weight:700; font-size:.78rem; }
+    .swatches { display:flex; gap:5px; }
+    .dot { width:15px; height:15px; border-radius:50%; border:1px solid #d1d5db; }
+    @media (max-width:720px) { .grid-2 { grid-template-columns:1fr; } }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div>
-        <div class="brand">ZIAD<span>WATCHES</span> • Admin Catalogue</div>
-        <small style="color:var(--muted)">Gestion des collections Hommes, Femmes & Accessoires</small>
-      </div>
+      <div class="logo">ZIAD WATCHES • ADMIN</div>
       <div class="actions">
-        <a class="btn" href="index.html" target="_blank">Voir Store</a>
+        <a class="btn" href="index.html" target="_blank">Store</a>
         <a class="btn" href="orders.html" target="_blank">Commandes</a>
-        <button onclick="exportCatalogJSON()">Export catalog.json</button>
-        <label class="btn" style="cursor:pointer;">Import JSON <input type="file" accept=".json" style="display:none;" onchange="importCatalogJSON(event)"></label>
+        <button class="btn" onclick="exportCatalogJSON()">Export catalog.json</button>
+        <label class="btn">Import JSON <input type="file" accept=".json" style="display:none;" onchange="importCatalogJSON(event)"></label>
       </div>
     </header>
 
-    <div class="grid-main">
-      <div>
-        <section class="card">
-          <h2 id="formTitle">Ajouter un article</h2>
-          <form id="productForm">
-            <input type="hidden" id="editId" />
+    <section class="card">
+      <h2 id="formTitle">Ajouter une montre</h2>
+      <form id="productForm">
+        <input type="hidden" id="editId" />
 
-            <div class="field">
-              <label for="collectionSelect">Collection (Destination sur l'accueil)</label>
-              <select id="collectionSelect" required>
-                <option value="Hommes">Montres Hommes</option>
-                <option value="Femmes">Montres Femmes</option>
-                <option value="Accessoires">Accessoires (Sac, Ceinture / Samta, Chaussettes / Tqacher)</option>
-              </select>
-            </div>
+        <div class="field">
+          <label for="titleInp">Nom du modèle</label>
+          <input id="titleInp" placeholder="Ex: Ziad Chrono Sport Noir" required />
+        </div>
 
-            <div class="field">
-              <label for="titleInp">Nom de l'article</label>
-              <input id="titleInp" placeholder="Ex: Ziad Chrono Gold / Sac Noir / Chaussettes Sport" required />
-            </div>
-
-            <div class="row-2">
-              <div class="field">
-                <label for="priceInp">Prix (DH)</label>
-                <input id="priceInp" type="number" min="1" placeholder="180" required />
-              </div>
-              <div class="field">
-                <label for="oldPriceInp">Ancien prix (DH)</label>
-                <input id="oldPriceInp" type="number" min="0" placeholder="330" />
-              </div>
-            </div>
-
-            <div class="row-2">
-              <div class="field">
-                <label for="badgeInp">Badge promo</label>
-                <input id="badgeInp" placeholder="-40%" />
-              </div>
-              <div class="field">
-                <label for="colorsInp">Couleurs (HEX séparés par virgule)</label>
-                <input id="colorsInp" value="#111111, #c6972c" />
-              </div>
-            </div>
-
-            <div class="field">
-              <label for="imageInp">Lien image (URL)</label>
-              <input id="imageInp" placeholder="https://..." oninput="updatePreview()" required />
-            </div>
-
-            <div class="preview-box">
-              <img id="imgPreview" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=300&q=80" alt="Aperçu">
-              <div>
-                <div id="previewName" style="font-weight:700;font-size:.86rem;">Aperçu article</div>
-                <small id="previewCol" style="color:var(--gold);">Montres Hommes</small>
-              </div>
-            </div>
-
-            <div style="display:flex;gap:8px;">
-              <button type="submit" class="btn-gold" style="flex:1;" id="saveBtn">Enregistrer dans la collection</button>
-              <button type="button" onclick="resetForm()">Annuler</button>
-            </div>
-            <div class="msg" id="formMsg"></div>
-          </form>
-        </section>
-
-        <section class="card settings-card">
-          <h2>Paramètres Store</h2>
+        <div class="grid-2">
           <div class="field">
-            <label for="waInp">WhatsApp (sans +)</label>
-            <input id="waInp" value="212625363184" />
+            <label for="pCategory">Catégorie</label>
+            <select id="pCategory" required>
+              <option value="Hommes">Montres Hommes</option>
+              <option value="Femmes">Montres Femmes</option>
+              <option value="Accessoires">Accessoires</option>
+            </select>
           </div>
           <div class="field">
-            <label for="sheetInp">URL Google Apps Script (/exec)</label>
-            <input id="sheetInp" value="https://script.google.com/macros/s/AKfycbyC_baIfnFNx3Tv6uMtgd2KGVhaiE9oY0-iHC7gKxhbk68BTlrmRV_Dnu0e9V1VqY-rGQ/exec" />
+            <label for="badgeInp">Badge réduction</label>
+            <input id="badgeInp" placeholder="-40%" />
           </div>
-          <button class="btn-gold" style="width:100%;" onclick="saveSettings()">Sauvegarder paramètres</button>
-        </section>
+        </div>
+
+        <div class="grid-2">
+          <div class="field">
+            <label for="priceInp">Prix actuel (DH)</label>
+            <input id="priceInp" type="number" min="1" placeholder="180" required />
+          </div>
+          <div class="field">
+            <label for="oldPriceInp">Ancien prix (DH)</label>
+            <input id="oldPriceInp" type="number" min="0" placeholder="330" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="imageInp">URL image (ou upload fichier local)</label>
+          <input id="imageInp" placeholder="https://..." oninput="updatePreview()" required />
+        </div>
+
+        <div class="field">
+          <label>Upload photo rapide (convertie en base64)</label>
+          <div class="upload-box">
+            <img id="imgPreview" class="preview-thumb" src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=300&q=80" alt="Aperçu">
+            <input type="file" id="fileInp" accept="image/*" style="flex:1;min-width:220px;border:none;background:transparent;padding:0;" onchange="handleFileUpload(event)" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="colorsInp">Couleurs (HEX séparés par virgule)</label>
+          <input id="colorsInp" value="#111111, #c6972c" />
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-gold" id="saveBtn">Enregistrer la montre</button>
+          <button type="button" class="btn" onclick="resetForm()">Annuler</button>
+        </div>
+        <div class="msg" id="formMsg"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <div class="toolbar">
+        <div class="pills">
+          <button class="pill active" id="fALL" onclick="setFilter('ALL')">Tout</button>
+          <button class="pill" id="fHommes" onclick="setFilter('Hommes')">Montres Hommes</button>
+          <button class="pill" id="fFemmes" onclick="setFilter('Femmes')">Montres Femmes</button>
+          <button class="pill" id="fAccessoires" onclick="setFilter('Accessoires')">Accessoires</button>
+        </div>
+        <span id="totalCount" style="color:var(--muted);font-size:.86rem;font-weight:600;">0 articles</span>
       </div>
-
-      <section class="card">
-        <div class="toolbar">
-          <div class="filter-pills">
-            <button class="pill-btn active" id="fALL" onclick="setFilter('ALL')">Tout</button>
-            <button class="pill-btn" id="fHommes" onclick="setFilter('Hommes')">Montres Hommes</button>
-            <button class="pill-btn" id="fFemmes" onclick="setFilter('Femmes')">Montres Femmes</button>
-            <button class="pill-btn" id="fAccessoires" onclick="setFilter('Accessoires')">Accessoires</button>
-          </div>
-          <span id="totalCount" style="color:var(--muted);font-size:.84rem;">0 articles</span>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>Image</th>
-                <th>Article</th>
-                <th>Collection</th>
-                <th>Prix</th>
-                <th>Couleurs</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="productsBody"></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Image</th>
+              <th>Modèle</th>
+              <th>Catégorie</th>
+              <th>Prix</th>
+              <th>Couleurs</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+    </section>
   </div>
 
   <script>
     const STORAGE_KEY = "ZIADWATCHES_DATA_V1";
-    const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbyC_baIfnFNx3Tv6uMtgd2KGVhaiE9oY0-iHC7gKxhbk68BTlrmRV_Dnu0e9V1VqY-rGQ/exec";
     const DEFAULT_WHATSAPP = "212625363184";
+    const DEFAULT_SHEET_URL = "https://script.google.com/macros/s/AKfycbyC_baIfnFNx3Tv6uMtgd2KGVhaiE9oY0-iHC7gKxhbk68BTlrmRV_Dnu0e9V1VqY-rGQ/exec";
 
     const DEFAULT_DATA = {
       settings: {
@@ -183,19 +164,18 @@
         { id:"p1", title:"Ziad Sport Chrono Boîte", category:"Hommes", badge:"-45%", price:180, oldPrice:330, image:"https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=700&q=80", colors:["#111111","#c6972c"] },
         { id:"p2", title:"Ziad Pulse Silicone Sport", category:"Hommes", badge:"-40%", price:220, oldPrice:370, image:"https://images.unsplash.com/photo-1547996160-81dfa63595aa?auto=format&fit=crop&w=700&q=80", colors:["#111111","#9ca3af"] },
         { id:"p3", title:"Ziad Apex Carrée Sport", category:"Femmes", badge:"-42%", price:200, oldPrice:350, image:"https://images.unsplash.com/photo-1524805444758-089113d48a6d?auto=format&fit=crop&w=700&q=80", colors:["#374151","#e5e7eb"] },
-        { id:"p4", title:"Ziad Endurance Pack", category:"Femmes", badge:"-46%", price:170, oldPrice:320, image:"https://images.unsplash.com/photo-1508685096489-7aacd43bd3b1?auto=format&fit=crop&w=700&q=80", colors:["#111111","#78350f"] },
-        { id:"p5", title:"Sac à Dos Noir Urban", category:"Accessoires", badge:"-40%", price:149, oldPrice:290, image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80", colors:["#111111","#c6972c"] }
+        { id:"p4", title:"Sac à Dos Noir Urban", category:"Accessoires", badge:"-40%", price:149, oldPrice:290, image:"https://images.unsplash.com/photo-1553062407-98eeb64c6a62?auto=format&fit=crop&w=700&q=80", colors:["#111111","#c6972c"] }
       ]
     };
 
-    function normalizeCollection(val) {
-      const s = String(val || "").toLowerCase();
-      if (s.includes("femm") || s.includes("coffret")) return "Femmes";
-      if (s.includes("access") || s.includes("sac") || s.includes("samta") || s.includes("ceintur") || s.includes("chaussett") || s.includes("tqach")) return "Accessoires";
+    function mapCategoryValue(val) {
+      const c = String(val || "").toLowerCase();
+      if (c.includes("femm") || c.includes("coffret")) return "Femmes";
+      if (c.includes("access") || c.includes("sac") || c.includes("samta") || c.includes("ceintur") || c.includes("chaussett") || c.includes("tqach")) return "Accessoires";
       return "Hommes";
     }
 
-    function labelCollection(col) {
+    function labelCategory(col) {
       if (col === "Femmes") return "Montres Femmes";
       if (col === "Accessoires") return "Accessoires";
       return "Montres Hommes";
@@ -210,7 +190,7 @@
         if (raw && Array.isArray(raw.products)) {
           return {
             settings: { ...DEFAULT_DATA.settings, ...(raw.settings || {}) },
-            products: raw.products.map(p => ({ ...p, category: normalizeCollection(p.category) }))
+            products: raw.products.map(p => ({ ...p, category: mapCategoryValue(p.category) }))
           };
         }
       } catch {}
@@ -222,51 +202,42 @@
       renderTable();
     }
 
-    function setFilter(f) {
-      activeFilter = f;
-      ["ALL","Hommes","Femmes","Accessoires"].forEach(k => {
-        document.getElementById("f" + k).classList.toggle("active", k === f);
-      });
-      renderTable();
-    }
-
     function updatePreview() {
       const url = document.getElementById("imageInp").value.trim();
-      const title = document.getElementById("titleInp").value.trim() || "Aperçu article";
-      const col = document.getElementById("collectionSelect").value;
       if (url) document.getElementById("imgPreview").src = url;
-      document.getElementById("previewName").textContent = title;
-      document.getElementById("previewCol").textContent = labelCollection(col);
     }
 
-    document.getElementById("collectionSelect").addEventListener("change", updatePreview);
-    document.getElementById("titleInp").addEventListener("input", updatePreview);
+    function handleFileUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("imageInp").value = reader.result;
+        document.getElementById("imgPreview").src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    }
 
     document.getElementById("productForm").addEventListener("submit", function(e) {
       e.preventDefault();
       const editId = document.getElementById("editId").value.trim();
-      const category = normalizeCollection(document.getElementById("collectionSelect").value);
       const title = document.getElementById("titleInp").value.trim();
+      const category = document.getElementById("pCategory").value;
+      const badge = document.getElementById("badgeInp").value.trim();
       const price = Number(document.getElementById("priceInp").value || 0);
       const oldPrice = Number(document.getElementById("oldPriceInp").value || 0) || null;
-      const badge = document.getElementById("badgeInp").value.trim();
       const image = document.getElementById("imageInp").value.trim();
       const colors = document.getElementById("colorsInp").value.split(",").map(c => c.trim()).filter(Boolean);
 
       if (editId) {
-        const idx = storeData.products.findIndex(p => p.id === editId);
-        if (idx !== -1) {
-          storeData.products[idx] = { ...storeData.products[idx], title, category, price, oldPrice, badge, image, colors };
-        }
+        const i = storeData.products.findIndex(p => p.id === editId);
+        if (i !== -1) storeData.products[i] = { ...storeData.products[i], title, category, badge, price, oldPrice, image, colors };
       } else {
-        storeData.products.unshift({
-          id: "p-" + Date.now(),
-          title, category, price, oldPrice, badge, image, colors
-        });
+        storeData.products.unshift({ id: "p-" + Date.now(), title, category, badge, price, oldPrice, image, colors });
       }
 
       saveStore();
-      document.getElementById("formMsg").textContent = `Enregistré dans ${labelCollection(category)} ✓`;
+      document.getElementById("formMsg").textContent = `Enregistré dans ${labelCategory(category)} ✓`;
       resetForm(false);
     });
 
@@ -274,14 +245,14 @@
       const p = storeData.products.find(x => x.id === id);
       if (!p) return;
       document.getElementById("editId").value = p.id;
-      document.getElementById("collectionSelect").value = normalizeCollection(p.category);
       document.getElementById("titleInp").value = p.title;
+      document.getElementById("pCategory").value = mapCategoryValue(p.category);
+      document.getElementById("badgeInp").value = p.badge || "";
       document.getElementById("priceInp").value = p.price;
       document.getElementById("oldPriceInp").value = p.oldPrice || "";
-      document.getElementById("badgeInp").value = p.badge || "";
       document.getElementById("imageInp").value = p.image || "";
       document.getElementById("colorsInp").value = (p.colors || []).join(", ");
-      document.getElementById("formTitle").textContent = "Modifier l'article";
+      document.getElementById("formTitle").textContent = "Modifier la montre";
       document.getElementById("saveBtn").textContent = "Mettre à jour";
       updatePreview();
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -296,36 +267,36 @@
     function resetForm(clearMsg = true) {
       document.getElementById("productForm").reset();
       document.getElementById("editId").value = "";
+      document.getElementById("pCategory").value = "Hommes";
       document.getElementById("colorsInp").value = "#111111, #c6972c";
-      document.getElementById("formTitle").textContent = "Ajouter un article";
-      document.getElementById("saveBtn").textContent = "Enregistrer dans la collection";
+      document.getElementById("formTitle").textContent = "Ajouter une montre";
+      document.getElementById("saveBtn").textContent = "Enregistrer la montre";
       if (clearMsg) document.getElementById("formMsg").textContent = "";
       updatePreview();
     }
 
-    function saveSettings() {
-      storeData.settings.whatsapp = (document.getElementById("waInp").value || DEFAULT_WHATSAPP).replace(/\D/g, "");
-      storeData.settings.sheetUrl = (document.getElementById("sheetInp").value || DEFAULT_SHEET_URL).trim();
-      saveStore();
-      document.getElementById("formMsg").textContent = "Paramètres sauvegardés ✓";
+    function setFilter(f) {
+      activeFilter = f;
+      ["ALL","Hommes","Femmes","Accessoires"].forEach(k => document.getElementById("f" + k).classList.toggle("active", k === f));
+      renderTable();
     }
 
     function renderTable() {
-      const list = storeData.products.filter(p => activeFilter === "ALL" || normalizeCollection(p.category) === activeFilter);
+      const list = storeData.products.filter(p => activeFilter === "ALL" || mapCategoryValue(p.category) === activeFilter);
       document.getElementById("totalCount").textContent = `${list.length} article${list.length > 1 ? "s" : ""}`;
       document.getElementById("productsBody").innerHTML = list.length ? list.map(p => `
         <tr>
-          <td><img class="thumb" src="${p.image}" alt=""></td>
+          <td><img class="preview-thumb" src="${p.image}" alt=""></td>
           <td><strong>${p.title}</strong><br><small style="color:var(--muted)">${p.badge || ""}</small></td>
-          <td><span class="col-badge">${labelCollection(p.category)}</span></td>
+          <td><span class="badge-cat">${labelCategory(p.category)}</span></td>
           <td><strong>${p.price} DH</strong>${p.oldPrice ? `<br><small style="color:var(--muted);text-decoration:line-through;">${p.oldPrice} DH</small>` : ""}</td>
           <td><div class="swatches">${(p.colors || []).map(c => `<span class="dot" style="background:${c}"></span>`).join("")}</div></td>
           <td>
-            <button onclick="editProduct('${p.id}')">Modifier</button>
+            <button class="btn" onclick="editProduct('${p.id}')">Modifier</button>
             <button class="btn-danger" onclick="deleteProduct('${p.id}')">✕</button>
           </td>
         </tr>
-      `).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Aucun article dans cette collection.</td></tr>`;
+      `).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px;">Aucun article.</td></tr>`;
     }
 
     function exportCatalogJSON() {
@@ -346,7 +317,7 @@
           if (Array.isArray(parsed.products)) {
             storeData = {
               settings: { ...DEFAULT_DATA.settings, ...(parsed.settings || {}) },
-              products: parsed.products.map(p => ({ ...p, category: normalizeCollection(p.category) }))
+              products: parsed.products.map(p => ({ ...p, category: mapCategoryValue(p.category) }))
             };
             saveStore();
             document.getElementById("formMsg").textContent = "catalog.json importé ✓";
@@ -358,9 +329,9 @@
       reader.readAsText(file);
     }
 
-    document.getElementById("waInp").value = storeData.settings.whatsapp || DEFAULT_WHATSAPP;
-    document.getElementById("sheetInp").value = storeData.settings.sheetUrl || DEFAULT_SHEET_URL;
     renderTable();
   </script>
 </body>
 </html>
+
+```
